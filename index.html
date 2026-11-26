@@ -1,595 +1,261 @@
 <!doctype html>
-<html lang="en-gb" class="no-js">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>Emecho - Professional Auto-Mobile Services</title>
-  <meta name="description" content="Emecho provides world-class automobile services including repairs, maintenance, washing, painting, and 24/7 road assistance across India.">
-  <meta name="author" content="Emecho">
-  
-  <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/bootstrap.min.css" />
-  <link rel="stylesheet" type="text/css" href="css/isotope.css" media="screen" />
-  <link rel="stylesheet" href="js/fancybox/jquery.fancybox.css" type="text/css" media="screen" />
-  <link href="css/animate.css" rel="stylesheet" media="screen">
-  <link href="flexslider/flexslider.css" rel="stylesheet" />
-  <link href="js/owl-carousel/owl.carousel.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.8.2/css/all.css" rel="stylesheet"> 
-  <link href="font/css/font-awesome.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css" />
-  
-  <!-- Scripts -->
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-  <script type="text/javascript" charset="utf-8">
-    $(window).load(function() {
-      $('.flexslider').flexslider({
-        animation: "slide",
-        animationSpeed: 400,
-        pauseOnHover: true
-      });
-    });
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141b20">
+  <meta name="description" content="Find nearby roadside help, repair shops, and parts for motorcycles, cars, electric vehicles, trucks, and more with Emecho.">
+  <title>Emecho — Auto care for every vehicle</title>
+  <link rel="icon" href="images/laptop.png">
+  <link rel="stylesheet" href="css/emecho.css">
 </head>
-
 <body>
-  <!-- Header Navigation -->
-  <header class="header">
-    <div class="container">
-      <nav class="navbar navbar-inverse" role="navigation">
-        <div class="navbar-header">
-          <button type="button" id="nav-toggle" class="navbar-toggle" data-toggle="collapse" data-target="#main-nav"> 
-            <span class="sr-only">Toggle navigation</span> 
-            <span class="icon-bar"></span> 
-            <span class="icon-bar"></span> 
-            <span class="icon-bar"></span>
-          </button>
-          <a href="#" class="navbar-brand scroll-top logo animated bounceInLeft"><b><i class="fas fa-wrench"></i> Emecho</b></a> 
-        </div>
-        <div id="main-nav" class="collapse navbar-collapse">
-          <ul class="nav navbar-nav" id="mainNav">
-            <li class="active" id="firstLink"><a href="#home" class="scroll-link">Home</a></li>
-            <li><a href="#services" class="scroll-link">Services</a></li>
-            <li><a href="#aboutUs" class="scroll-link">About Us</a></li>
-            <li><a href="#support" class="scroll-link">Support</a></li>
-            <li><a href="#work" class="scroll-link">Gallery</a></li>
-            <li><a href="#team" class="scroll-link">Service Areas</a></li>
-            <li><a href="#contactUs" class="scroll-link">Contact</a></li>
-          </ul>
-        </div>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Emecho home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m5 19 2.2-6.2A3 3 0 0 1 10 11h12a3 3 0 0 1 2.8 1.8L27 19v6h-3v-3H8v3H5v-6Zm2.2-1h17.6M10 19h.01M22 19h.01"/></svg></span>
+        <span>emecho<span class="brand-period">.</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">Toggle navigation</span>
+        <span></span><span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="#vehicles">Vehicle types</a>
+        <a href="#services">Explore services</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#for-garages">For garages</a>
+        <a class="nav-cta" href="#find-help">Find help <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <div id="home"></div>
-  <section id="home" class="hero-section">
-    <div class="banner-container"> 
-      <div id="main-slider" class="flexslider">
-        <ul class="slides">
-          <li>
-            <img src="images/slides/1.jpg" alt="Professional automobile repair and maintenance services" />
-            <div class="flex-caption">
-              <h3>We Provide the <b>Best</b> Automobile Services</h3>
-              <p>Quality repairs with expert technicians</p>
-            </div>
-          </li>
-          <li>
-            <img src="images/slides/2.jpg" alt="Customer testimonials for excellent service quality" />
-            <div class="flex-caption">
-              <h3>Awesome <b>Customer</b> Feedback</h3>
-              <p>Trusted by thousands of satisfied clients</p>
-            </div>
-          </li>
-          <li>
-            <img src="images/slides/3.jpg" alt="Skilled local mechanics empowered through training" />
-            <div class="flex-caption">
-              <h3>Empowering Local <b>Talent</b></h3>
-              <p>Supporting skilled mechanics in your community</p>
-            </div>
-          </li>
-          <li>
-            <img src="images/slides/4.jpg" alt="World-class servicing centers with modern facilities" />
-            <div class="flex-caption">
-              <h3>World-Class <b>Service</b> Centers</h3>
-              <p>State-of-the-art facilities and equipment</p>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-inner shell">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> ONE AUTO COMMUNITY. EVERY KIND OF JOURNEY.</p>
+          <h1>One road.<br><span>Every vehicle.</span></h1>
+          <p class="hero-description">From scooters and family cars to EVs, delivery vans, trucks, and tractors—find local help, servicing, and parts for what keeps you moving.</p>
+          <a class="button button-accent" href="#find-help">Find help for your vehicle <span aria-hidden="true">↓</span></a>
+          <div class="hero-proof">
+            <span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13h16l-1.5-4a2 2 0 0 0-1.9-1.3H7.4A2 2 0 0 0 5.5 9L4 13Zm0 0v5h2v-2h12v2h2v-5M7 18v1m10-1v1"/></svg></span>
+            <span><strong>From a single ride to a working fleet</strong><small>Find community-mapped auto services near you.</small></span>
+          </div>
+        </div>
 
-  <!-- Services Section -->
-  <section id="services" class="page-section services">
-    <div class="container">
-      <div class="heading text-center">
-        <h2>Our Services</h2>
-        <p>Comprehensive solutions for all your automobile maintenance and repair needs</p>
-      </div>
-      
-      <!-- Services Grid Row 1 -->
-      <div class="row services-grid">
-        <div class="col-md-3 col-sm-6 col-xs-12 text-center service-item">
-          <div class="service-icon">
-            <i class="fas fa-tools"></i>
+        <div class="hero-visual" aria-label="A mechanic servicing a heavy vehicle">
+          <img class="hero-photo" src="images/slides/3.jpg" alt="Technician working beneath a commercial truck" fetchpriority="high">
+          <div class="visual-shade"></div>
+          <div class="visual-label"><span class="live-dot"></span> BUILT FOR THE WHOLE ROAD</div>
+          <div class="visual-card">
+            <span class="visual-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 18 2-6h10l2 3h3v4h-2m-13 0H4v-4h2"/><circle cx="8" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M16 12V8h4l2 4"/></svg></span>
+            <span><strong>Two wheels to heavy duty</strong><small>Cars · EVs · Vans · Trucks · Tractors</small></span>
+            <span class="card-arrow" aria-hidden="true">↗</span>
           </div>
-          <h3>Repairs & Services</h3>
-          <p>Expert repairs with on-time delivery and quality assurance</p>
-        </div>
-        
-        <div class="col-md-3 col-sm-6 col-xs-12 text-center service-item">
-          <div class="service-icon">
-            <i class="fas fa-water"></i>
-          </div>
-          <h3>Professional Washing</h3>
-          <p>Premium wash services using eco-friendly techniques</p>
-        </div>
-        
-        <div class="col-md-3 col-sm-6 col-xs-12 text-center service-item">
-          <div class="service-icon">
-            <i class="fas fa-oil-can"></i>
-          </div>
-          <h3>Oil & Fluid Services</h3>
-          <p>Complete oil changes and fluid maintenance for all vehicles</p>
-        </div>
-        
-        <div class="col-md-3 col-sm-6 col-xs-12 text-center service-item">
-          <div class="service-icon">
-            <i class="fas fa-palette"></i>
-          </div>
-          <h3>Professional Painting</h3>
-          <p>High-quality painting with advanced coating techniques</p>
+          <span class="visual-index" aria-hidden="true">EMECHO / AUTO NETWORK</span>
         </div>
       </div>
+    </section>
 
-      <!-- Services Grid Row 2 -->
-      <div class="row services-grid">
-        <div class="col-md-3 col-sm-6 col-xs-12 text-center service-item">
-          <div class="service-icon">
-            <i class="fas fa-couch"></i>
-          </div>
-          <h3>Interior Design</h3>
-          <p>Beautiful interior customizations and upholstery upgrades</p>
+    <section class="search-section shell" id="find-help" aria-labelledby="search-title">
+      <div class="search-heading">
+        <div>
+          <p class="eyebrow">YOUR VEHICLE. YOUR AREA. YOUR NEXT STEP.</p>
+          <h2 id="search-title">Find the right help nearby.</h2>
         </div>
-        
-        <div class="col-md-3 col-sm-6 col-xs-12 text-center service-item">
-          <div class="service-icon">
-            <i class="fas fa-sliders-h"></i>
+        <p>Choose your vehicle and service. Explore community-mapped businesses right here.</p>
+      </div>
+      <form class="search-form" id="nearby-search">
+        <label class="field service-field">
+          <span class="field-label">I’m looking for</span>
+          <span class="field-control">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13.5h18l-1.8-5.2a2 2 0 0 0-1.9-1.3H6.7a2 2 0 0 0-1.9 1.3L3 13.5Z"/><path d="M3 13.5v4h2.5v-2h13v2H21v-4M7 17.5v1m10-1v1M6.5 11h11"/></svg>
+            <select name="service" id="service">
+              <option value="repair">Garage &amp; repairs</option>
+              <option value="roadside">Roadside assistance</option>
+              <option value="service">Vehicle servicing</option>
+              <option value="parts">Auto parts &amp; accessories</option>
+              <option value="electronics">Automotive electronics</option>
+              <option value="charging">EV charging</option>
+            </select>
+          </span>
+        </label>
+        <label class="field vehicle-field">
+          <span class="field-label">Vehicle type</span>
+          <span class="field-control">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3l2-5h14l2 5v3M5 15h14M5 15v3m14-3v3"/><circle cx="7.5" cy="12" r="1"/><circle cx="16.5" cy="12" r="1"/></svg>
+            <select name="vehicle-type" id="vehicle-type">
+              <option value="all">Any vehicle</option>
+              <option value="two_wheelers">Motorcycles &amp; scooters</option>
+              <option value="cars">Cars &amp; SUVs</option>
+              <option value="electric">Electric vehicles</option>
+              <option value="light_commercial">Vans &amp; pickups</option>
+              <option value="heavy_commercial">Trucks &amp; buses</option>
+              <option value="agricultural">Tractors &amp; farm machinery</option>
+            </select>
+          </span>
+        </label>
+        <label class="field location-field">
+          <span class="field-label">Your location</span>
+          <span class="field-control">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 10c0 5.2-7.5 11-7.5 11S4.5 15.2 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <input id="location" name="location" type="text" placeholder="Enter a city or area" autocomplete="address-level2" required>
+            <button class="locate-button" type="button" id="use-location" aria-label="Use my current location" title="Use my current location">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="2"/></svg>
+            </button>
+          </span>
+        </label>
+        <button class="button button-dark search-button" type="submit">Search nearby <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="form-message" id="search-message" role="status" aria-live="polite"></p>
+      <p class="search-disclaimer">Your location is sent to OpenStreetMap services to find nearby community-mapped listings. Vehicle compatibility, hours, and coverage may be incomplete or out of date; confirm with the business. Emecho does not dispatch roadside assistance.</p>
+      <section class="results-panel" id="search-results" aria-labelledby="results-title" hidden>
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">OPENSTREETMAP COMMUNITY LISTINGS</p>
+            <h3 id="results-title">Nearby places</h3>
           </div>
-          <h3>Customizations</h3>
-          <p>Personalize your vehicle with premium customization services</p>
+          <p>Vehicle matching uses community tags when available. Call to confirm compatibility and availability.</p>
         </div>
-        
-        <div class="col-md-3 col-sm-6 col-xs-12 text-center service-item">
-          <div class="service-icon">
-            <i class="fas fa-road"></i>
+        <div class="results-layout">
+          <div class="place-results" id="place-results" aria-live="polite"></div>
+          <div class="map-frame">
+            <div class="local-map" id="local-map" role="application" aria-label="Map of nearby auto services"></div>
+            <p class="map-fallback" id="map-fallback" hidden>Map preview is unavailable right now. You can still browse the nearby listings.</p>
           </div>
-          <h3>24/7 Road Assistance</h3>
-          <p>Round-the-clock roadside assistance, 365 days a year</p>
         </div>
-        
-        <div class="col-md-3 col-sm-6 col-xs-12 text-center service-item">
-          <div class="service-icon">
-            <i class="fas fa-home"></i>
+      </section>
+    </section>
+
+    <section class="vehicle-section shell" id="vehicles" aria-labelledby="vehicles-title">
+      <div class="vehicle-heading">
+        <div><p class="eyebrow">NOT JUST CARS</p><h2 id="vehicles-title">Made for every kind of motor.</h2></div>
+        <p>Pick a vehicle to preselect it in search. Compatibility depends on each local business.</p>
+      </div>
+      <div class="vehicle-grid">
+        <a class="vehicle-card" href="#find-help" data-vehicle-type="two_wheelers"><svg viewBox="0 0 36 24" aria-hidden="true"><circle cx="8" cy="17" r="5"/><circle cx="28" cy="17" r="5"/><path d="m8 17 7-9 5 9H8l5-6h9l6 6M13 8h4"/></svg><span>Motorcycles &amp; scooters</span></a>
+        <a class="vehicle-card" href="#find-help" data-vehicle-type="cars"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="m3 16 2-6 4-4h17l5 5 2 5v4h-3m-24 0H3v-4h3m20 4H10"/><circle cx="8" cy="18" r="2"/><circle cx="27" cy="18" r="2"/></svg><span>Cars &amp; SUVs</span></a>
+        <a class="vehicle-card" href="#find-help" data-vehicle-type="electric"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M4 16v-4l2-5h17l4 5h4v4h-3m-22 0H4v-4h2m19 4H11"/><circle cx="9" cy="18" r="2"/><circle cx="26" cy="18" r="2"/><path d="m17 8-2 4h3l-2 4 5-6h-3l2-2"/></svg><span>Electric vehicles</span></a>
+        <a class="vehicle-card" href="#find-help" data-vehicle-type="light_commercial"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M3 6h19v12H3zm19 4h6l5 5v3H22"/><circle cx="9" cy="19" r="2"/><circle cx="27" cy="19" r="2"/></svg><span>Vans &amp; pickups</span></a>
+        <a class="vehicle-card" href="#find-help" data-vehicle-type="heavy_commercial"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 5h21v13H2zm21 5h6l5 5v3H23"/><circle cx="8" cy="19" r="2"/><circle cx="27" cy="19" r="2"/></svg><span>Trucks &amp; buses</span></a>
+        <a class="vehicle-card" href="#find-help" data-vehicle-type="agricultural"><svg viewBox="0 0 36 24" aria-hidden="true"><circle cx="9" cy="17" r="5"/><circle cx="27" cy="18" r="3"/><path d="M9 12V7h10l4 6h5v3M16 7V4h5v8"/></svg><span>Tractors &amp; farm</span></a>
+      </div>
+    </section>
+
+    <section class="services-section" id="services">
+      <div class="shell">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE RIGHT HELP, RIGHT WHEN YOU NEED IT</p>
+            <h2>One network. More ways to keep moving.</h2>
           </div>
-          <h3>Home Services</h3>
-          <p>Convenient at-home maintenance and support services</p>
+          <p>Everyday maintenance, urgent repairs, and the parts that keep all kinds of vehicles on the road.</p>
+        </div>
+        <div class="service-grid">
+          <a class="service-card service-card-featured" href="#find-help" data-service="roadside">
+            <span class="service-icon icon-lime" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 13.5h18l-1.8-5.2a2 2 0 0 0-1.9-1.3H6.7a2 2 0 0 0-1.9 1.3L3 13.5Z"/><path d="M3 13.5v4h2.5v-2h13v2H21v-4m-14 4v1m10-1v1"/></svg>
+            </span>
+            <span class="service-number">01 / ON THE ROAD</span>
+            <h3>Roadside help</h3>
+            <p>Find nearby mechanics and towing listings for your vehicle type.</p>
+            <span class="service-link">Find help <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="service-card" href="#find-help" data-service="service">
+            <span class="service-icon icon-peach" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>
+            </span>
+            <span class="service-number">02 / KEEP IT RUNNING</span>
+            <h3>Servicing &amp; repairs</h3>
+            <p>Explore local workshops for servicing, inspections, tyres, and repairs.</p>
+            <span class="service-link">Explore garages <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="service-card" href="#find-help" data-service="parts">
+            <span class="service-icon icon-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/></svg>
+            </span>
+            <span class="service-number">03 / THE RIGHT PART</span>
+            <h3>Parts &amp; electronics</h3>
+            <p>Look up parts and electronics shops for cars, bikes, fleets, and more.</p>
+            <span class="service-link">Find a shop <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="service-card" href="#find-help" data-service="charging">
+            <span class="service-icon icon-lavender" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M13 2 5.5 13h5L9 22l9.5-12h-5L13 2Z"/></svg>
+            </span>
+            <span class="service-number">04 / FLEETS &amp; ELECTRIC</span>
+            <h3>EV &amp; fleet support</h3>
+            <p>Find mapped charging stations and explore services for commercial vehicles.</p>
+            <span class="service-link">Find EV charging <span aria-hidden="true">↗</span></span>
+          </a>
         </div>
       </div>
+    </section>
 
-      <!-- Social Links -->
-      <div class="social-links text-center">
-        <a href="https://www.instagram.com/Emecho.in/" target="_blank" rel="noopener noreferrer" class="social-btn instagram" title="Follow us on Instagram">
-          <i class="fab fa-instagram"></i>
-        </a>  
-        <a href="https://www.facebook.com/Emecho.in" target="_blank" rel="noopener noreferrer" class="social-btn facebook" title="Follow us on Facebook">
-          <i class="fab fa-facebook-f"></i>
+    <section class="process-section shell" id="how-it-works">
+      <div class="process-copy">
+        <p class="eyebrow">SIMPLE BY DESIGN</p>
+        <h2>From the daily ride<br>to the <span>whole fleet.</span></h2>
+        <p>Whether you ride, drive, deliver, farm, or move freight, start with your vehicle and find community-mapped help in your area.</p>
+        <a class="button button-dark" href="#find-help">Find a service <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="step-count">01</span>
+          <div><h3>Tell us what you need</h3><p>Choose roadside help, a garage, regular servicing, or an auto parts shop.</p></div>
+        </article>
+        <article class="step">
+          <span class="step-count">02</span>
+          <div><h3>Add your location</h3><p>Enter your town or use your current location to search the surrounding area.</p></div>
+        </article>
+        <article class="step">
+          <span class="step-count">03</span>
+          <div><h3>Explore your options</h3><p>Review nearby listings and contact businesses directly to confirm details.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="community-section" id="community">
+      <div class="shell community-inner">
+        <div class="community-visual">
+          <img src="images/feature-img-1.png" alt="Automotive workshop equipment and service facilities" loading="lazy">
+          <span class="community-stamp">BUILT FOR<br>THE ROAD</span>
+        </div>
+        <div class="community-copy">
+          <p class="eyebrow">FOR DRIVERS. FOR THE PEOPLE WHO KEEP US MOVING.</p>
+          <h2>Good journeys are built on good connections.</h2>
+          <p>Emecho brings drivers, fleet operators, independent garages, and parts retailers closer together. From motorcycles to commercial and agricultural vehicles, explore local businesses and confirm the right fit directly.</p>
+          <div class="community-links">
+            <a href="#find-help">I need vehicle help <span aria-hidden="true">↗</span></a>
+            <a href="mailto:emecho.official@gmail.com?subject=Emecho%20garage%20partnership">I run a garage or shop <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="for-garages">
+    <div class="shell footer-main">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="#top">
+          <span class="brand-mark" aria-hidden="true">          <svg viewBox="0 0 32 32"><path d="m5 19 2.2-6.2A3 3 0 0 1 10 11h12a3 3 0 0 1 2.8 1.8L27 19v6h-3v-3H8v3H5v-6Zm2.2-1h17.6M10 19h.01M22 19h.01"/></svg></span>
+          <span>emecho<span class="brand-period">.</span></span>
         </a>
-        <a href="https://twitter.com/Emecho_in" target="_blank" rel="noopener noreferrer" class="social-btn twitter" title="Follow us on Twitter">
-          <i class="fab fa-twitter"></i>
-        </a>
+        <p>Helping every journey find its way.</p>
       </div>
+      <div class="footer-cta">
+        <p>Are you a garage or auto retailer?</p>
+        <a href="mailto:emecho.official@gmail.com?subject=Emecho%20garage%20partnership">Let’s build a better-connected auto community <span aria-hidden="true">↗</span></a>
+      </div>
+      <a class="footer-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
-  </section>
-
-  <!-- About Section -->
-  <section id="aboutUs" class="page-section about">
-    <div class="container">
-      <div class="heading text-center">
-        <h2>About Emecho</h2>
-        <p>Your unified platform for all mechanical and automobile maintenance needs</p>
-      </div>
-      
-      <div class="row about-content">
-        <div class="col-lg-6">
-          <div class="about-image">
-            <img src="images/feature-img-1.png" alt="Emecho service center facilities" class="img-responsive">
-          </div>
-        </div>
-        
-        <div class="col-lg-6">
-          <div class="about-text">
-            <h3>Who We Are</h3>
-            <p>Emecho is dedicated to providing world-class automobile services at affordable prices. All Emecho garages are staffed with skilled and independent mechanics.</p>
-            
-            <p>We partner with local garages to enhance their technical expertise and integrate them into our unified service platform. Our mechanics provide round-the-clock support, 365 days a year.</p>
-
-            <h4 style="margin-top: 30px;">What We Service</h4>
-            <ul class="service-list">
-              <li><strong>Two-wheelers:</strong> 100% serviceable</li>
-              <li><strong>Four-wheelers:</strong> 100% serviceable</li>
-              <li><strong>Mini trucks & transport vehicles:</strong> 100% serviceable</li>
-              <li><strong>Heavy vehicles:</strong> Basic services and workshop recommendations</li>
-              <li><strong>Electric vehicles:</strong> Basic services and maintenance</li>
-            </ul>
-
-            <h4 style="margin-top: 30px;">Our Commitment</h4>
-            <ul class="service-list">
-              <li>Scheduled services pre-booked with advance payment options</li>
-              <li>Customer notifications one week before scheduled services</li>
-              <li>Quality assurance on all services provided</li>
-              <li>Customer satisfaction as our primary focus</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Support Section -->
-  <section id="support" class="page-section support">
-    <div class="container">
-      <div class="heading text-center">
-        <h2>24/7 Support Center</h2>
-        <p>Round-the-clock services and roadside assistance for all vehicles</p>
-      </div>
-
-      <div class="row support-content">
-        <div class="col-sm-4 col-lg-3">   
-          <h3 class="support-title">Helpful Resources</h3>
-          <div class="support-links">
-            <div class="support-item">
-              <i class="fas fa-headset text-primary"></i>
-              <div class="support-content">
-                <h4><span class="highlight">Online</span> Support</h4>
-                <p>24/7/365 customer service available</p>
-              </div>
-            </div>
-            
-            <div class="support-item">
-              <i class="fas fa-lock text-primary"></i>
-              <div class="support-content">
-                <h4><span class="highlight">Data</span> Security</h4>
-                <p>Your information is protected and maintained securely under Emecho's control</p>
-              </div>
-            </div>
-            
-            <div class="support-item">
-              <i class="fas fa-gavel text-primary"></i>
-              <div class="support-content">
-                <h4><span class="highlight">Legal</span> Information</h4>
-                <p>Compliance and regulatory information regarding our services</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-sm-8 col-lg-9">
-          <h3 class="support-title">Frequently Asked Questions</h3>
-          <div class="panel-group faq-list" id="faqList" role="tablist">
-            
-            <div class="panel panel-default">
-              <div class="panel-heading" role="tab" id="headingOne">
-                <h4 class="panel-title">
-                  <a role="button" data-toggle="collapse" data-parent="#faqList" href="#questionOne" aria-expanded="false" aria-controls="questionOne">
-                    How do I order a service for my two or four-wheeler?
-                  </a>
-                </h4>
-              </div>
-              <div id="questionOne" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingOne">
-                <div class="panel-body">
-                  <p>Visit the Emecho website or mobile app, fill in your vehicle details and service requirements, and submit the form. You'll receive a service number and scheduled pickup date. Our garage mechanic will collect your vehicle at your convenience.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="panel panel-default">
-              <div class="panel-heading" role="tab" id="headingTwo">
-                <h4 class="panel-title">
-                  <a role="button" data-toggle="collapse" data-parent="#faqList" href="#questionTwo" aria-expanded="false" aria-controls="questionTwo">
-                    Are emergency services available 24/7?
-                  </a>
-                </h4>
-              </div>
-              <div id="questionTwo" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
-                <div class="panel-body">
-                  <p>Yes, all services are available 24/7. However, some complex services may require vehicle pickup to our garage for proper diagnosis and repair. We'll inform you of any requirements upfront.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="panel panel-default">
-              <div class="panel-heading" role="tab" id="headingThree">
-                <h4 class="panel-title">
-                  <a role="button" data-toggle="collapse" data-parent="#faqList" href="#questionThree" aria-expanded="false" aria-controls="questionThree">
-                    How do scheduled services work?
-                  </a>
-                </h4>
-              </div>
-              <div id="questionThree" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingThree">
-                <div class="panel-body">
-                  <p>Scheduled services are periodic maintenance plans customized to your vehicle type. Select your preferred service package, pay the advance fee, and we'll notify you one week before service. Services are performed at your location or our center based on your preference.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="panel panel-default">
-              <div class="panel-heading" role="tab" id="headingFour">
-                <h4 class="panel-title">
-                  <a role="button" data-toggle="collapse" data-parent="#faqList" href="#questionFour" aria-expanded="true" aria-controls="questionFour">
-                    What quality assurance do you provide?
-                  </a>
-                </h4>
-              </div>
-              <div id="questionFour" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingFour">
-                <div class="panel-body">
-                  <p>All services include quality assurance certification. We stand behind our work with customer satisfaction guarantees. Your feedback directly impacts our service improvements and quality standards.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Gallery Section -->
-  <section id="work" class="page-section gallery">
-    <div class="container text-center">
-      <div class="heading">
-        <h2>Our Work Gallery</h2>
-        <p>Recent images from our service centers showcasing quality workmanship</p>
-      </div>
-
-      <div class="row">
-        <div class="col-md-12">
-          <div id="portfolio">
-            <ul class="items list-unstyled clearfix animated fadeInRight" data-animation="fadeInRight">
-              <li class="item">
-                <a href="images/work/1.jpg" class="fancybox">
-                  <img src="images/work/1.jpg" alt="Service center work image 1" class="img-responsive">
-                  <div class="overlay"><span>Zoom in</span></div>
-                </a>
-              </li>
-              <li class="item">
-                <a href="images/work/2.jpg" class="fancybox">
-                  <img src="images/work/2.jpg" alt="Service center work image 2" class="img-responsive">
-                  <div class="overlay"><span>Zoom in</span></div>
-                </a>
-              </li>
-              <li class="item">
-                <a href="images/work/3.jpg" class="fancybox">
-                  <img src="images/work/3.jpg" alt="Service center work image 3" class="img-responsive">
-                  <div class="overlay"><span>Zoom in</span></div>
-                </a>
-              </li>
-              <li class="item">
-                <a href="images/work/4.jpg" class="fancybox">
-                  <img src="images/work/4.jpg" alt="Service center work image 4" class="img-responsive">
-                  <div class="overlay"><span>Zoom in</span></div>
-                </a>
-              </li>
-              <li class="item">
-                <a href="images/work/5.jpg" class="fancybox">
-                  <img src="images/work/5.jpg" alt="Service center work image 5" class="img-responsive">
-                  <div class="overlay"><span>Zoom in</span></div>
-                </a>
-              </li>
-              <li class="item">
-                <a href="images/work/6.jpg" class="fancybox">
-                  <img src="images/work/6.jpg" alt="Service center work image 6" class="img-responsive">
-                  <div class="overlay"><span>Zoom in</span></div>
-                </a>
-              </li>
-              <li class="item">
-                <a href="images/work/7.jpg" class="fancybox">
-                  <img src="images/work/7.jpg" alt="Service center work image 7" class="img-responsive">
-                  <div class="overlay"><span>Zoom in</span></div>
-                </a>
-              </li>
-              <li class="item">
-                <a href="images/work/8.jpg" class="fancybox">
-                  <img src="images/work/8.jpg" alt="Service center work image 8" class="img-responsive">
-                  <div class="overlay"><span>Zoom in</span></div>
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Service Areas Section -->
-  <section id="team" class="page-section locations">
-    <div class="container">
-      <div class="heading text-center">
-        <h2>Our Service Areas</h2>
-        <p>We're expanding! Currently serving these cities with plans for more locations</p>
-      </div>
-
-      <div class="locations-grid">
-        <div class="row">
-          <div class="col-md-3 col-sm-6 col-xs-12">
-            <div class="location-card">
-              <div class="location-image">
-                <img class="img-responsive" src="images/locations/photo-1.jpg" alt="Tirupati service center">
-              </div>
-              <div class="location-info">
-                <h4>Tirupati</h4>
-                <p>All services available</p>
-                <a href="#contactUs" class="btn btn-sm btn-primary">Get in Touch</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-3 col-sm-6 col-xs-12">
-            <div class="location-card">
-              <div class="location-image">
-                <img class="img-responsive" src="images/locations/photo-2.jpg" alt="Srikalahasti service center">
-              </div>
-              <div class="location-info">
-                <h4>Srikalahasti</h4>
-                <p>All services available</p>
-                <a href="#contactUs" class="btn btn-sm btn-primary">Get in Touch</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-3 col-sm-6 col-xs-12">
-            <div class="location-card">
-              <div class="location-image">
-                <img class="img-responsive" src="images/locations/photo-3.jpg" alt="Chennai service center">
-              </div>
-              <div class="location-info">
-                <h4>Chennai</h4>
-                <p>All services available</p>
-                <a href="#contactUs" class="btn btn-sm btn-primary">Get in Touch</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-3 col-sm-6 col-xs-12">
-            <div class="location-card">
-              <div class="location-image">
-                <img class="img-responsive" src="images/locations/photo-4.jpg" alt="Bangalore service center">
-              </div>
-              <div class="location-info">
-                <h4>Bangalore</h4>
-                <p>All services available</p>
-                <a href="#contactUs" class="btn btn-sm btn-primary">Get in Touch</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact Section -->
-  <section id="contactUs" class="page-section contact">
-    <div class="container">
-      <div class="heading text-center">
-        <h2>Get In Touch</h2>
-        <p>We value your feedback. Please share your thoughts and suggestions with us</p>
-      </div>
-
-      <div class="row contact-content">
-        <div class="col-md-7">
-          <form id="contact-form" method="POST" role="form">
-            <div class="form-group">
-              <label for="name">Full Name *</label>
-              <input type="text" class="form-control" name="name" id="name" placeholder="Enter your full name" required>
-            </div>
-
-            <div class="form-group">
-              <label for="email">Email Address *</label>
-              <input type="email" class="form-control" name="email" id="email" placeholder="Enter your email" required>
-            </div>
-
-            <div class="form-group">
-              <label for="phone">Phone Number</label>
-              <input type="tel" class="form-control" name="phone" id="phone" placeholder="Enter your phone number">
-            </div>
-
-            <div class="form-group">
-              <label for="subject">Subject</label>
-              <input type="text" class="form-control" name="subject" id="subject" placeholder="What is this about?">
-            </div>
-
-            <div class="form-group">
-              <label for="message">Message *</label>
-              <textarea name="message" class="form-control" id="message" rows="5" placeholder="Please share your feedback or inquiry..." required></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-lg btn-primary" id="submit">Send Message</button>
-            <div class="form-result"></div>
-          </form>
-        </div>
-
-        <aside class="col-md-5">
-          <div class="contact-info">
-            <h3>Contact Information</h3>
-            <p>Reach out to us directly. We're here to help!</p>
-
-            <div class="info-item">
-              <i class="fas fa-map-marker-alt"></i>
-              <div>
-                <h5>Our Location</h5>
-                <p>
-                  Emecho<br />
-                  Srikalahasti<br />
-                  Andhra Pradesh - 517644<br />
-                  India
-                </p>
-              </div>
-            </div>
-
-            <div class="info-item">
-              <i class="fas fa-phone"></i>
-              <div>
-                <h5>Phone</h5>
-                <p><a href="tel:+919876543210">+91 98765 43210</a></p>
-              </div>
-            </div>
-
-            <div class="info-item">
-              <i class="fas fa-envelope"></i>
-              <div>
-                <h5>Email</h5>
-                <p><a href="mailto:emecho.official@gmail.com">emecho.official@gmail.com</a></p>
-              </div>
-            </div>
-
-            <div class="info-item">
-              <i class="fas fa-clock"></i>
-              <div>
-                <h5>Hours</h5>
-                <p>24/7/365 Available for emergency support</p>
-              </div>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="page-footer">
-    <div class="container">
-      <div class="row">
-        <div class="col-sm-12 text-center">
-          <p>&copy; 2026 Emecho. All Rights Reserved. | <a href="#home">Back to Top</a></p>
-        </div>
-      </div>
+    <div class="shell footer-bottom">
+      <span>© <span id="year"></span> Emecho. Keep your journey moving.</span>
+      <a href="https://www.instagram.com/Emecho.in/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
     </div>
   </footer>
-
-  <a href="#top" class="scroll-to-top"><i class="fa fa-chevron-up fa-2x"></i></a>
-
-  <!-- Scripts -->
-  <script src="js/modernizr-latest.js"></script>
-  <script src="js/jquery-1.8.2.min.js" type="text/javascript"></script>
-  <script src="js/bootstrap.min.js" type="text/javascript"></script>
-  <script src="js/jquery.isotope.min.js" type="text/javascript"></script>
-  <script src="js/fancybox/jquery.fancybox.pack.js" type="text/javascript"></script>
-  <script src="js/jquery.nav.js" type="text/javascript"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?sensor=true" type="text/javascript"></script>
-  <script src="js/gmaps.js"></script>
-  <script src="js/jquery.fittext.js"></script>
-  <script src="js/waypoints.js"></script>
-  <script src="flexslider/jquery.flexslider.js"></script>
-  <script src="js/custom.js" type="text/javascript"></script>
-  <script src="js/owl-carousel/owl.carousel.js"></script>
+  <script src="js/emecho.js" defer></script>
 </body>
 </html>
