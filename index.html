@@ -26,6 +26,8 @@
         <a href="#services">Explore services</a>
         <a href="#how-it-works">How it works</a>
         <a href="#for-garages">For garages</a>
+        <a href="admin.html">Admin</a>
+        <button class="nav-account" type="button" id="account-button">Customer sign in</button>
         <a class="nav-cta" href="#find-help">Find help <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -127,6 +129,100 @@
           </div>
         </div>
       </section>
+    </section>
+
+    <dialog class="request-dialog" id="service-request-dialog" aria-labelledby="request-dialog-title">
+      <form method="dialog" class="request-dialog-inner" id="service-request-form">
+        <div class="request-dialog-header">
+          <div>
+            <p class="eyebrow">EMECHO SERVICE REQUEST</p>
+            <h2 id="request-dialog-title">Request help</h2>
+          </div>
+          <button type="button" class="dialog-close" id="close-request-dialog" aria-label="Close request form">×</button>
+        </div>
+        <p class="request-business" id="request-business">Selected local garage</p>
+        <div class="request-grid">
+          <label><span>Full name</span><input name="customerName" autocomplete="name"></label>
+          <label><span>Phone number</span><input name="phone" required type="tel" autocomplete="tel"></label>
+          <label><span>Email</span><input name="email" type="email" autocomplete="email"></label>
+          <label><span>Vehicle</span><input name="vehicle" required placeholder="Hyundai Creta"></label>
+          <label><span>Registration / plate</span><input name="plate" placeholder="KA 01 AB 1234"></label>
+          <label><span>Vehicle type</span>
+            <select name="vehicleType" id="request-vehicle-type">
+              <option value="two_wheelers">Motorcycle / scooter</option>
+              <option value="cars">Car / SUV</option>
+              <option value="electric">Electric vehicle</option>
+              <option value="light_commercial">Van / pickup</option>
+              <option value="heavy_commercial">Truck / bus</option>
+              <option value="agricultural">Tractor / farm vehicle</option>
+            </select>
+          </label>
+          <label><span>Preferred date</span><input name="preferredDate" type="date" required></label>
+          <label><span>Preferred time</span><input name="preferredTime" type="time" required></label>
+        </div>
+        <label class="request-wide"><span>What happened?</span><textarea name="issue" required rows="3" placeholder="Describe the problem, warning lights, or roadside concern"></textarea></label>
+        <input name="location" type="hidden" id="request-location">
+        <input name="service" type="hidden" id="request-service">
+        <input name="garageId" type="hidden" id="request-garage-id">
+        <p class="form-message" id="request-message" role="status" aria-live="polite"></p>
+        <div class="request-actions">
+          <button type="button" class="button button-secondary" id="cancel-request">Cancel</button>
+          <button type="submit" class="button button-accent" id="submit-request">Send request <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="request-success" id="request-success" hidden>
+          <span class="request-success-icon" aria-hidden="true">✓</span>
+          <p class="eyebrow">REQUEST SENT</p>
+          <h2>We have your request</h2>
+          <p>Tracking ID <strong id="request-success-id"></strong></p>
+          <ol class="tracking-timeline" id="request-success-timeline"></ol>
+          <div class="request-actions">
+            <button type="button" class="button button-secondary" id="track-another-request">Track another request</button>
+            <button type="button" class="button button-accent" id="close-request-success">Done</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="request-dialog" id="account-dialog" aria-labelledby="account-dialog-title">
+      <form class="request-dialog-inner" id="account-form">
+        <div class="request-dialog-header">
+          <div><p class="eyebrow">CUSTOMER ACCOUNT</p><h2 id="account-dialog-title">Welcome to Emecho</h2></div>
+          <button type="button" class="dialog-close" id="close-account-dialog" aria-label="Close account sign in">×</button>
+        </div>
+        <p class="request-business">Sign in to raise service requests and manage your vehicle support.</p>
+        <div class="auth-tabs" role="group" aria-label="Account action">
+          <button type="button" class="auth-tab is-active" data-auth-mode="login">Sign in</button>
+          <button type="button" class="auth-tab" data-auth-mode="register">Create account</button>
+        </div>
+        <label class="auth-field" id="account-name-field" hidden><span>Full name</span><input name="name" autocomplete="name"></label>
+        <label class="auth-field"><span>Email address</span><input name="email" type="email" required autocomplete="email"></label>
+        <label class="auth-field"><span>Password</span><input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+        <p class="auth-help" id="account-password-help" hidden>Use at least 12 characters. Choose a unique password.</p>
+        <p class="form-message" id="account-message" role="status" aria-live="polite"></p>
+        <div class="request-actions">
+          <button type="button" class="button button-secondary" id="cancel-account">Cancel</button>
+          <button type="submit" class="button button-accent" id="account-submit">Sign in</button>
+        </div>
+      </form>
+    </dialog>
+
+    <section class="tracking-section shell" id="track-request" aria-labelledby="tracking-title">
+      <div class="tracking-heading">
+        <div>
+          <p class="eyebrow">CUSTOMER TRACKING</p>
+          <h2 id="tracking-title">Track a service request</h2>
+        </div>
+        <p>Enter the Emecho tracking ID from your confirmation.</p>
+      </div>
+      <form class="tracking-form" id="tracking-form">
+        <label>
+          <span class="sr-only">Tracking ID</span>
+          <input id="tracking-id" name="trackingId" placeholder="e.g. REQ-mwygieyz-UHIY7" required>
+        </label>
+        <button type="submit" class="button button-dark">Track request <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="form-message" id="tracking-message" role="status" aria-live="polite"></p>
+      <div class="tracking-result" id="tracking-result" hidden></div>
     </section>
 
     <section class="vehicle-section shell" id="vehicles" aria-labelledby="vehicles-title">
@@ -247,7 +343,7 @@
       </div>
       <div class="footer-cta">
         <p>Are you a garage or auto retailer?</p>
-        <a href="mailto:emecho.official@gmail.com?subject=Emecho%20garage%20partnership">Let’s build a better-connected auto community <span aria-hidden="true">↗</span></a>
+        <button type="button" id="open-garage-registration" class="footer-register-button">Register your garage <span aria-hidden="true">↗</span></button>
       </div>
       <a class="footer-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
@@ -256,6 +352,39 @@
       <a href="https://www.instagram.com/Emecho.in/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
     </div>
   </footer>
+  <dialog class="request-dialog" id="garage-registration-dialog" aria-labelledby="garage-registration-title">
+    <form class="request-dialog-inner" id="garage-registration-form">
+      <div class="request-dialog-header">
+        <div><p class="eyebrow">GARAGE PARTNERSHIP</p><h2 id="garage-registration-title">Register your garage</h2></div>
+        <button type="button" class="dialog-close" id="close-garage-registration" aria-label="Close garage registration">×</button>
+      </div>
+      <div class="request-grid">
+        <label><span>Garage name</span><input name="name" required></label>
+        <label><span>Owner name</span><input name="ownerName" required></label>
+        <label><span>Phone</span><input name="phone" required type="tel"></label>
+        <label><span>Email</span><input name="email" type="email"></label>
+        <label><span>Address</span><input name="address" required></label>
+        <label><span>Technicians</span><input name="technicians" type="number" min="1" value="1"></label>
+        <label><span>Service bays</span><input name="bays" type="number" min="1" value="1"></label>
+        <label><span>Opening time</span><input name="startTime" type="time" value="09:00"></label>
+        <label><span>Closing time</span><input name="endTime" type="time" value="19:00"></label>
+      </div>
+      <label class="request-wide"><span>Services offered</span>
+        <select name="services" multiple>
+          <option value="roadside" selected>Roadside assistance</option>
+          <option value="repair" selected>Repairs</option>
+          <option value="service" selected>Servicing</option>
+          <option value="parts">Parts</option>
+          <option value="electronics">Electronics</option>
+        </select>
+      </label>
+      <p class="form-message" id="garage-registration-message" role="status"></p>
+      <div class="request-actions">
+        <button type="button" class="button button-secondary" id="cancel-garage-registration">Cancel</button>
+        <button type="submit" class="button button-accent">Submit for approval</button>
+      </div>
+    </form>
+  </dialog>
   <script src="js/emecho.js" defer></script>
 </body>
 </html>

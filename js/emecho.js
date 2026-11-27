@@ -7,6 +7,13 @@ const vehicleSelect = document.querySelector("#vehicle-type");
 const searchMessage = document.querySelector("#search-message");
 const locateButton = document.querySelector("#use-location");
 const searchButton = searchForm.querySelector(".search-button");
+const accountButton = document.querySelector("#account-button");
+const accountDialog = document.querySelector("#account-dialog");
+const accountForm = document.querySelector("#account-form");
+const accountMessage = document.querySelector("#account-message");
+const accountNameField = document.querySelector("#account-name-field");
+const accountPasswordHelp = document.querySelector("#account-password-help");
+const accountSubmit = document.querySelector("#account-submit");
 const resultsSection = document.querySelector("#search-results");
 const resultsTitle = document.querySelector("#results-title");
 const placeResults = document.querySelector("#place-results");
@@ -14,6 +21,11 @@ const mapElement = document.querySelector("#local-map");
 const mapFallback = document.querySelector("#map-fallback");
 const menuToggle = document.querySelector(".menu-toggle");
 const siteNav = document.querySelector("#site-nav");
+const requestDialog = document.querySelector("#service-request-dialog");
+const requestForm = document.querySelector("#service-request-form");
+const requestMessage = document.querySelector("#request-message");
+const requestBusiness = document.querySelector("#request-business");
+const submitRequestButton = document.querySelector("#submit-request");
 
 const searchRadius = 8000;
 const serviceLabels = {
@@ -43,8 +55,150 @@ let lastNearbyPlaces;
 let mapAssetsRequested = false;
 let mapStylesheetLoaded = false;
 let activeMapSearch;
+const emechoApiUrl = window.EMECHO_API_URL || "http://127.0.0.1:3000";
+const customerTokenKey = "emecho-customer-token";
+let customerUser = null;
+let customerAuthMode = "login";
+let serviceRequestPendingAuth = false;
 
 document.querySelector("#year").textContent = new Date().getFullYear();
+
+async function customerApi(path, options) {
+  const requestOptions = { ...options, headers: { ...(options && options.headers) } };
+  const token = sessionStorage.getItem(customerTokenKey);
+  if (token) requestOptions.headers.Authorization = `Bearer ${token}`;
+  if (requestOptions.body && typeof requestOptions.body !== "string") {
+    requestOptions.headers["Content-Type"] = "application/json";
+    requestOptions.body = JSON.stringify(requestOptions.body);
+  }
+  const response = await fetch(`${emechoApiUrl}${path}`, requestOptions);
+  const data = await response.json();
+  if (!response.ok) {
+    if (response.status === 401) {
+      sessionStorage.removeItem(customerTokenKey);
+      customerUser = null;
+      updateCustomerAccount();
+    }
+    const error = new Error(data.error || `Request failed (${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+function openAccountDialog(mode, notice) {
+  setCustomerAuthMode(mode || "login");
+  accountMessage.textContent = notice || "";
+  if (typeof accountDialog.showModal === "function") accountDialog.showModal();
+  else accountDialog.setAttribute("open", "");
+}
+
+function setCustomerAuthMode(mode) {
+  customerAuthMode = mode;
+  const registering = mode === "register";
+  accountNameField.hidden = !registering;
+  accountNameField.querySelector("input").required = registering;
+  accountPasswordHelp.hidden = !registering;
+  accountForm.elements.password.autocomplete = registering ? "new-password" : "current-password";
+  accountForm.elements.password.minLength = registering ? 12 : 1;
+  accountSubmit.textContent = registering ? "Create account" : "Sign in";
+  accountForm.querySelectorAll("[data-auth-mode]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.authMode === mode);
+  });
+}
+
+function updateCustomerAccount() {
+  if (customerUser) {
+    accountButton.textContent = `Sign out · ${customerUser.name}`;
+    accountForm.elements.name.value = customerUser.name || "";
+    accountForm.elements.email.value = customerUser.email || "";
+    requestForm.elements.customerName.value = customerUser.name || "";
+    requestForm.elements.email.value = customerUser.email || "";
+  } else {
+    accountButton.textContent = "Customer sign in";
+  }
+}
+
+async function restoreCustomerSession() {
+  const token = sessionStorage.getItem(customerTokenKey);
+  if (!token) return;
+  try {
+    const user = await customerApi("/api/auth/me");
+    if (user.role !== "customer") throw new Error("This is not a customer account.");
+    customerUser = user;
+    updateCustomerAccount();
+  } catch (error) {
+    sessionStorage.removeItem(customerTokenKey);
+    customerUser = null;
+    updateCustomerAccount();
+  }
+}
+
+accountButton.addEventListener("click", async () => {
+  if (!customerUser) {
+    openAccountDialog("login");
+    return;
+  }
+  try {
+    await customerApi("/api/auth/logout", { method: "POST" });
+  } catch (error) {
+    accountMessage.textContent = error.message;
+  } finally {
+    sessionStorage.removeItem(customerTokenKey);
+    customerUser = null;
+    updateCustomerAccount();
+  }
+});
+
+document.querySelectorAll("[data-auth-mode]").forEach((button) => {
+  button.addEventListener("click", () => {
+    accountMessage.textContent = "";
+    setCustomerAuthMode(button.dataset.authMode);
+  });
+});
+document.querySelector("#close-account-dialog").addEventListener("click", () => accountDialog.close());
+document.querySelector("#cancel-account").addEventListener("click", () => accountDialog.close());
+
+accountForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formData = new FormData(accountForm);
+  accountSubmit.disabled = true;
+  accountMessage.textContent = customerAuthMode === "register" ? "Creating your account…" : "Signing you in…";
+  try {
+    const session = await customerApi(customerAuthMode === "register" ? "/api/auth/register" : "/api/auth/login", {
+      method: "POST",
+      body: {
+        name: formData.get("name"),
+        email: formData.get("email"),
+        password: formData.get("password"),
+      },
+    });
+    if (session.user.role !== "customer") {
+      await customerApi("/api/auth/logout", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${session.token}` },
+      });
+      throw new Error("Use the appropriate Emecho application for this account.");
+    }
+    sessionStorage.setItem(customerTokenKey, session.token);
+    customerUser = session.user;
+    updateCustomerAccount();
+    accountMessage.textContent = "";
+    accountForm.reset();
+    accountDialog.close();
+    if (serviceRequestPendingAuth) {
+      serviceRequestPendingAuth = false;
+      requestForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    }
+  } catch (error) {
+    accountMessage.textContent = error.message || "Could not authenticate your account.";
+    accountMessage.classList.add("error");
+  } finally {
+    accountSubmit.disabled = false;
+  }
+});
+
+restoreCustomerSession();
 
 function loadMapAssets() {
   if (window.L || mapAssetsRequested) {
@@ -397,6 +551,12 @@ function renderPlaces(places, location, service) {
       phone.textContent = place.tags.phone || place.tags["contact:phone"];
       card.append(phone);
     }
+    const requestButton = document.createElement("button");
+    requestButton.type = "button";
+    requestButton.className = "place-request-button";
+    requestButton.textContent = "Request service";
+    requestButton.addEventListener("click", () => openServiceRequest(name, place, location, service));
+    card.append(requestButton);
     selectButton.addEventListener("click", () => {
       const marker = markers.find((item) => item.placeId === place.id);
       if (marker) {
@@ -410,6 +570,261 @@ function renderPlaces(places, location, service) {
 
   initializeMap(location, places);
 }
+
+function openServiceRequest(name, place, location, service) {
+  if (!requestDialog) {
+    return;
+  }
+  requestForm.classList.remove("is-success");
+  document.querySelector("#request-success").hidden = true;
+  requestBusiness.textContent = name;
+  document.querySelector("#request-location").value = `${location.displayName || location.lat + ", " + location.lon}`;
+  document.querySelector("#request-service").value = service;
+  const vehicleType = vehicleSelect.value;
+  const requestVehicleType = document.querySelector("#request-vehicle-type");
+  if ([...requestVehicleType.options].some((option) => option.value === vehicleType)) {
+    requestVehicleType.value = vehicleType;
+  }
+  requestMessage.textContent = "";
+  requestForm.reset();
+  document.querySelector("#request-location").value = `${location.displayName || location.lat + ", " + location.lon}`;
+  document.querySelector("#request-service").value = service;
+  document.querySelector("#request-vehicle-type").value = vehicleType === "all" ? "cars" : vehicleType;
+  const today = new Date();
+  const dateValue = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+  requestForm.elements.preferredDate.value = dateValue;
+  requestForm.elements.preferredTime.value = "14:30";
+  if (typeof requestDialog.showModal === "function") {
+    requestDialog.showModal();
+  } else {
+    requestDialog.setAttribute("open", "");
+  }
+}
+
+async function submitServiceRequest(event) {
+  event.preventDefault();
+  if (!sessionStorage.getItem(customerTokenKey)) {
+    serviceRequestPendingAuth = true;
+    requestMessage.textContent = "Sign in or create a customer account before sending a service request.";
+    openAccountDialog("login", "Your service request will be sent after you sign in.");
+    return;
+  }
+  const formData = new FormData(requestForm);
+  const payload = {
+    garageId: null,
+    customerName: formData.get("customerName"),
+    phone: formData.get("phone"),
+    email: formData.get("email"),
+    vehicle: formData.get("vehicle"),
+    plate: formData.get("plate"),
+    vehicleType: formData.get("vehicleType"),
+    preferredDate: formData.get("preferredDate"),
+    preferredTime: formData.get("preferredTime"),
+    issue: formData.get("issue"),
+    location: formData.get("location"),
+    service: formData.get("service")
+  };
+
+  submitRequestButton.disabled = true;
+  requestMessage.textContent = "Sending request…";
+  try {
+    const result = await customerApi("/api/requests", {
+      method: "POST",
+      body: payload
+    });
+    const statusLabels = {
+      new: "Request received",
+      accepted: "Garage accepted",
+      quoted: "Quote ready",
+      approved: "Quote approved",
+      scheduled: "Scheduled",
+      in_progress: "Repair in progress",
+      parts_needed: "Waiting for parts",
+      awaiting_payment: "Payment pending",
+      completed: "Completed",
+      delivered: "Delivered"
+    };
+    const timeline = result.timeline.map((item) => {
+      const date = new Date(item.at);
+      const entry = document.createElement("li");
+      const title = document.createElement("strong");
+      title.textContent = statusLabels[item.status] || item.label;
+      const time = document.createElement("span");
+      time.textContent = date.toLocaleString();
+      entry.append(title, time);
+      return entry;
+    });
+    document.querySelector("#request-success-id").textContent = result.id;
+    document.querySelector("#request-success-timeline").replaceChildren(...timeline);
+    document.querySelector("#request-success").hidden = false;
+    requestForm.classList.add("is-success");
+  } catch (error) {
+    requestMessage.textContent = error.message || "Could not send the request.";
+    if (error.status === 401) {
+      serviceRequestPendingAuth = true;
+      openAccountDialog("login", "Your session expired. Sign in again to send this request.");
+    }
+  } finally {
+    submitRequestButton.disabled = false;
+  }
+}
+
+requestForm.addEventListener("submit", submitServiceRequest);
+document.querySelector("#close-request-dialog").addEventListener("click", () => requestDialog.close());
+document.querySelector("#cancel-request").addEventListener("click", () => requestDialog.close());
+document.querySelector("#close-request-success").addEventListener("click", () => requestDialog.close());
+document.querySelector("#track-another-request").addEventListener("click", () => {
+  requestDialog.close();
+  document.querySelector("#track-request").scrollIntoView({ behavior: "smooth" });
+  document.querySelector("#tracking-id").value = document.querySelector("#request-success-id").textContent;
+});
+
+const trackingForm = document.querySelector("#tracking-form");
+const trackingMessage = document.querySelector("#tracking-message");
+const trackingResult = document.querySelector("#tracking-result");
+
+trackingForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const trackingId = document.querySelector("#tracking-id").value.trim();
+  trackingMessage.textContent = "Checking request…";
+  trackingResult.hidden = true;
+  try {
+    const request = await customerApi(`/api/requests/${encodeURIComponent(trackingId)}`);
+    const statusLabels = {
+      new: "Request received",
+      accepted: "Garage accepted",
+      declined: "Garage declined",
+      quoted: "Quote ready",
+      approved: "Quote approved",
+      scheduled: "Scheduled",
+      in_progress: "Repair in progress",
+      parts_needed: "Waiting for parts",
+      awaiting_payment: "Payment pending",
+      completed: "Completed",
+      delivered: "Delivered",
+      cancelled: "Cancelled"
+    };
+    trackingResult.replaceChildren();
+    const title = document.createElement("h3");
+    title.textContent = request.id;
+    trackingResult.append(title);
+    const status = document.createElement("p");
+    const statusStrong = document.createElement("strong");
+    statusStrong.textContent = "Current status: ";
+    status.append(statusStrong, document.createTextNode(statusLabels[request.status] || request.status));
+    trackingResult.append(status);
+    const vehicleIssue = document.createElement("p");
+    vehicleIssue.textContent = `${request.vehicle || "Vehicle"} · ${request.issue || "Service request"}`;
+    trackingResult.append(vehicleIssue);
+    if (request.quote) {
+      const quote = document.createElement("p");
+      quote.textContent = `Quote ${request.quote.id}: ₹${Number(request.quote.total).toLocaleString("en-IN")} · ${request.quote.status}`;
+      trackingResult.append(quote);
+    }
+    if (request.invoice) {
+      const invoice = document.createElement("p");
+      invoice.textContent = `Invoice ${request.invoice.id}: ₹${Number(request.invoice.amount).toLocaleString("en-IN")} · ${request.invoice.paymentStatus}`;
+      trackingResult.append(invoice);
+    }
+    const timeline = document.createElement("ol");
+    timeline.className = "tracking-timeline";
+    (request.timeline || []).forEach((item) => {
+      const entry = document.createElement("li");
+      const label = document.createElement("strong");
+      label.textContent = statusLabels[item.status] || item.label;
+      const time = document.createElement("span");
+      time.textContent = new Date(item.at).toLocaleString();
+      entry.append(label, time);
+      timeline.append(entry);
+    });
+    trackingResult.append(timeline);
+    trackingResult.hidden = false;
+    trackingMessage.textContent = "Latest status loaded.";
+
+    const actions = document.createElement("div");
+    actions.className = "request-actions";
+    const addAction = (label, path, body) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "button button-accent";
+      button.textContent = label;
+      button.addEventListener("click", async () => {
+        try {
+          await customerApi(`/api/requests/${encodeURIComponent(request.id)}${path}`, {
+            method: "PATCH",
+            body,
+          });
+          trackingForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+        } catch (error) {
+          trackingMessage.textContent = error.message || "Could not update this request.";
+          if (error.status === 401) openAccountDialog("login", "Sign in with the customer account that raised this request.");
+        }
+      });
+      actions.append(button);
+    };
+    if (sessionStorage.getItem(customerTokenKey) &&
+      request.status === "quoted" && request.quote?.status === "awaiting_approval") {
+      addAction("Approve quote", "/quote/approve", {});
+    }
+    if (sessionStorage.getItem(customerTokenKey) &&
+      request.status === "awaiting_payment" && request.invoice?.paymentStatus === "pending") {
+      addAction("Pay demo invoice", "/pay", { paymentMethod: "demo" });
+    }
+    if (actions.childElementCount) trackingResult.append(actions);
+  } catch (error) {
+    trackingMessage.textContent = error.message || "Could not track this request.";
+  }
+});
+
+const garageRegistrationDialog = document.querySelector("#garage-registration-dialog");
+const garageRegistrationForm = document.querySelector("#garage-registration-form");
+const garageRegistrationMessage = document.querySelector("#garage-registration-message");
+
+document.querySelector("#open-garage-registration").addEventListener("click", () => {
+  if (typeof garageRegistrationDialog.showModal === "function") {
+    garageRegistrationDialog.showModal();
+  } else {
+    garageRegistrationDialog.setAttribute("open", "");
+  }
+});
+document.querySelector("#close-garage-registration").addEventListener("click", () => garageRegistrationDialog.close());
+document.querySelector("#cancel-garage-registration").addEventListener("click", () => garageRegistrationDialog.close());
+
+garageRegistrationForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formData = new FormData(garageRegistrationForm);
+  const payload = {
+    name: formData.get("name"),
+    ownerName: formData.get("ownerName"),
+    phone: formData.get("phone"),
+    email: formData.get("email"),
+    address: formData.get("address"),
+    technicians: Number(formData.get("technicians") || 1),
+    bays: Number(formData.get("bays") || 1),
+    startTime: formData.get("startTime"),
+    endTime: formData.get("endTime"),
+    emergencyAvailable: true,
+    services: formData.getAll("services"),
+  };
+  garageRegistrationMessage.textContent = "Submitting for accreditation…";
+  try {
+    const response = await fetch(`${emechoApiUrl}/api/garages/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not submit garage registration.");
+    garageRegistrationMessage.textContent = `Registration submitted. ${result.id} is pending admin approval.`;
+    garageRegistrationForm.querySelector("button[type=submit]").disabled = true;
+  } catch (error) {
+    garageRegistrationMessage.textContent = error.message || "Could not submit garage registration.";
+  }
+});
 
 searchForm.addEventListener("submit", async (event) => {
   event.preventDefault();

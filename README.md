@@ -1,17 +1,15 @@
-# Emecho
+# Emecho Website
 
-Emecho is a responsive static website for finding nearby garages, roadside assistance, vehicle servicing, EV charging, and auto parts for two-wheelers, passenger vehicles, electric vehicles, commercial fleets, and agricultural/heavy vehicles.
+Responsive customer website and administrator console for Emecho's vehicle-service network.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the project root with a static file server. For example:
+Serve this directory over HTTP (for example, on port `8765`) and run the shared API from `fastify-backend` on port `3000`. The website keeps its OpenStreetMap-based garage search on-page.
 
-```sh
-python -m http.server 8000
-```
+The customer experience supports nearby service discovery, customer registration/sign-in, authenticated service requests, and request tracking. `admin.html` provides a sign-in protected network operations dashboard; admin access is enforced by the API, not by hiding the page.
 
-The on-page directory lets visitors choose a service and vehicle type. It uses community-contributed OpenStreetMap data: Nominatim finds the entered location, the Overpass API retrieves nearby auto businesses, and Leaflet displays results on an OpenStreetMap tile layer. Results, map, and OpenStreetMap attribution stay on the Emecho page.
+## API configuration
 
-Location searches are sent to OpenStreetMap services and are not stored by this site. Vehicle compatibility is inferred from community tags when present; businesses may not list every vehicle they service. Coverage and opening hours may be incomplete or out of date. The browser's current-location feature requires permission and a secure context (HTTPS, or localhost). The public OpenStreetMap services are community resources and do not provide Emecho with live availability or roadside dispatch.
+Both website scripts default to `http://127.0.0.1:3000`. Before loading `js/emecho.js` and `js/emecho-admin.js`, deployments can set `window.EMECHO_API_URL` to the HTTPS API origin. Add the website's exact HTTPS origin to the API's `EMECHO_WEB_ORIGINS` allowlist.
 
-Garage and retailer partnership links open an email to `emecho.official@gmail.com`.
+Customer and administrator bearer tokens are held in browser session storage and cleared on sign-out. The admin console accepts an administrator email or username, identifies superusers after sign-in, and lets an administrator designate an existing admin account as superuser. Do not place administrator bootstrap secrets in website files. See the backend README for first-superuser setup and deployment limitations.

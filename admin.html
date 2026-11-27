@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251d">
+  <title>Operations console · Emecho</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink:#192820; --muted:#708078; --line:#e0e8e1; --paper:#f4f6f3;
+      --white:#fff; --green:#226443; --deep:#12251d; --lime:#d8f39e;
+      --orange:#b35f25; --red:#a83d35; --blue:#416f8b;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); }
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+    .topbar { height:72px; display:flex; align-items:center; justify-content:space-between; gap:20px; padding:0 clamp(16px,4vw,48px); background:var(--white); border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:11px; color:var(--ink); text-decoration:none; font-weight:900; letter-spacing:-.6px; }
+    .brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; color:var(--lime); background:var(--deep); font-size:19px; }
+    .brand small { display:block; margin-top:1px; color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.12em; }
+    .account { display:flex; align-items:center; gap:12px; font-size:12px; color:var(--muted); }
+    .quiet-link,.text-button { color:var(--green); font-size:12px; font-weight:800; text-decoration:none; background:none; border:0; padding:8px; }
+    .button { min-height:40px; padding:0 16px; border:0; border-radius:10px; color:white; background:var(--green); font-weight:800; font-size:12px; }
+    .button.secondary { color:var(--ink); background:white; border:1px solid var(--line); }
+    .button.danger { background:var(--red); }
+    .button.small { min-height:32px; padding:0 11px; font-size:11px; }
+    .notice { margin:14px auto 0; width:min(1400px,calc(100% - 32px)); padding:12px 15px; border-radius:10px; color:var(--muted); background:#e9f1eb; font-size:12px; }
+    .notice.error { color:#8f2f28; background:#fff0ed; }
+    .signin-wrap { min-height:calc(100vh - 72px); display:grid; place-items:center; padding:28px 16px; }
+    .signin-card { width:min(450px,100%); background:white; border:1px solid var(--line); border-radius:22px; padding:clamp(23px,5vw,40px); box-shadow:0 20px 70px #11251d12; }
+    .eyebrow { color:var(--green); font-size:10px; font-weight:900; letter-spacing:.16em; }
+    h1 { margin:8px 0; font-size:30px; letter-spacing:-1px; }
+    .intro { margin:0 0 25px; color:var(--muted); font-size:13px; line-height:1.6; }
+    .field { display:block; margin:15px 0; }
+    .field span { display:block; margin-bottom:7px; color:#4e5e55; font-size:11px; font-weight:800; }
+    .field input { width:100%; min-height:46px; padding:0 13px; border:1px solid var(--line); border-radius:10px; outline:none; }
+    .field input:focus { border-color:var(--green); box-shadow:0 0 0 3px #22644318; }
+    .signin-card .button { width:100%; margin-top:8px; }
+    .dashboard { display:grid; grid-template-columns:220px minmax(0,1fr); min-height:calc(100vh - 72px); }
+    .sidebar { position:sticky; top:0; align-self:start; height:calc(100vh - 72px); overflow:auto; padding:25px 14px; background:white; border-right:1px solid var(--line); }
+    .sidebar-label { padding:0 10px 12px; color:#9aa59f; font-size:9px; font-weight:900; letter-spacing:.16em; }
+    .sidebar a { display:flex; align-items:center; gap:10px; margin:3px 0; padding:11px 10px; border-radius:9px; color:#67756d; text-decoration:none; font-size:12px; font-weight:750; }
+    .sidebar a:hover,.sidebar a.active { color:var(--green); background:#eaf3ec; }
+    .sidebar a span { width:18px; text-align:center; font-size:15px; }
+    main { min-width:0; padding:clamp(20px,3vw,40px); }
+    .page-heading { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom:23px; }
+    .page-heading h1 { font-size:clamp(25px,3vw,34px); }
+    .page-heading p { max-width:650px; margin:7px 0 0; color:var(--muted); font-size:13px; line-height:1.55; }
+    .stats { display:grid; grid-template-columns:repeat(5,minmax(130px,1fr)); gap:11px; }
+    .stat { min-height:104px; padding:17px; background:var(--white); border:1px solid var(--line); border-radius:15px; }
+    .stat span { color:var(--muted); font-size:10px; font-weight:750; }
+    .stat strong { display:block; margin-top:11px; color:var(--ink); font-size:26px; letter-spacing:-.8px; }
+    .panel { margin-top:23px; padding:19px; background:white; border:1px solid var(--line); border-radius:16px; }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .panel h2 { margin:0; font-size:15px; letter-spacing:-.2px; }
+    .panel-head p { margin:5px 0 0; color:var(--muted); font-size:11px; }
+    .table-wrap { overflow:auto; }
+    table { width:100%; min-width:650px; border-collapse:collapse; text-align:left; }
+    th { padding:10px 11px; color:#89958d; font-size:9px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; border-bottom:1px solid var(--line); }
+    td { padding:12px 11px; border-bottom:1px solid #edf1ed; font-size:11px; line-height:1.45; vertical-align:top; }
+    td strong { display:block; font-size:11px; }
+    td small { display:block; margin-top:3px; color:var(--muted); font-size:10px; }
+    .badge { display:inline-flex; padding:5px 8px; border-radius:20px; color:#72502d; background:#fff3df; font-size:9px; font-weight:900; white-space:nowrap; }
+    .badge.approved,.badge.active,.badge.completed,.badge.paid { color:#236044; background:#e7f2e9; }
+    .badge.suspended,.badge.disabled,.badge.cancelled { color:#9a3832; background:#fff0ed; }
+    .badge.in_progress,.badge.approved,.badge.scheduled { color:#356b8b; background:#e8f2f8; }
+    .row-actions { display:flex; flex-wrap:wrap; gap:6px; }
+    td details { margin-top:7px; color:var(--green); font-size:10px; }
+    td summary { cursor:pointer; font-weight:800; }
+    td pre { max-width:min(680px,65vw); max-height:260px; overflow:auto; padding:10px; border-radius:8px; color:#dce7df; background:#17251e; font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .empty { color:var(--muted); text-align:center; padding:25px; font-size:12px; }
+    [hidden] { display:none !important; }
+    @media(max-width:1000px) { .stats { grid-template-columns:repeat(3,minmax(130px,1fr)); } }
+    @media(max-width:760px) {
+      .dashboard { display:block; }
+      .sidebar { position:static; height:auto; display:flex; gap:4px; padding:9px 12px; overflow-x:auto; border-right:0; border-bottom:1px solid var(--line); }
+      .sidebar-label { display:none; }
+      .sidebar a { flex:none; white-space:nowrap; }
+      main { padding:20px 14px; }
+      .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .stat { min-height:92px; }
+      .panel { padding:14px; }
+      .account-name { display:none; }
+    }
+    @media(max-width:380px) { .stats { grid-template-columns:1fr 1fr; gap:7px; } .stat { padding:12px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">⌁</span>
+      <span>emecho.<small>OPERATIONS CONSOLE</small></span>
+    </a>
+    <div class="account">
+      <span class="account-name" id="admin-identity"></span>
+      <button class="button secondary small" id="logout-button" type="button" hidden>Sign out</button>
+      <a class="quiet-link" href="index.html">Customer site ↗</a>
+    </div>
+  </header>
+  <p class="notice" id="admin-message" role="status" aria-live="polite" hidden></p>
+
+  <section class="signin-wrap" id="signin-view">
+    <form class="signin-card" id="signin-form">
+      <p class="eyebrow">SECURE ADMINISTRATION</p>
+      <h1>Welcome back.</h1>
+      <p class="intro">Sign in with an Emecho administrator or superuser account to review network activity and manage access.</p>
+      <label class="field"><span>Email or username</span><input name="identifier" type="text" autocomplete="username" required></label>
+      <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button" type="submit">Sign in securely</button>
+    </form>
+  </section>
+
+  <div class="dashboard" id="dashboard-view" hidden>
+    <nav class="sidebar" aria-label="Admin dashboard sections">
+      <div class="sidebar-label">NETWORK OPERATIONS</div>
+      <a class="active" href="#overview"><span>◫</span>Overview</a>
+      <a href="#requests"><span>↗</span>Service requests</a>
+      <a href="#garages"><span>⌂</span>Garages</a>
+      <a href="#jobs"><span>▣</span>Jobs &amp; schedules</a>
+      <a href="#inventory"><span>◇</span>Parts &amp; orders</a>
+      <a href="#customers"><span>◎</span>Customers &amp; fleets</a>
+      <a href="#conversations"><span>✉</span>Conversations</a>
+      <a href="#accounts"><span>♙</span>Accounts &amp; roles</a>
+      <a href="#disputes"><span>⚑</span>Disputes</a>
+      <a href="#audit"><span>≋</span>Security audit</a>
+    </nav>
+    <main>
+      <section id="overview">
+        <div class="page-heading">
+          <div><p class="eyebrow">NETWORK-WIDE VISIBILITY</p><h1>Operations overview</h1><p>Monitor accreditation, service activity, inventory, customer protection, and account access from one secure workspace.</p></div>
+          <button class="button secondary" id="refresh-button" type="button">Refresh dashboard</button>
+        </div>
+        <div class="stats" id="stats"></div>
+      </section>
+      <section class="panel" id="requests"><div class="panel-head"><div><h2>Service requests</h2><p>Customer details, preferred slots, quotes, and current status.</p></div><button class="button secondary small" data-export="requests" type="button">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Request / customer</th><th>Vehicle &amp; issue</th><th>Garage</th><th>Preferred slot</th><th>Status</th></tr></thead><tbody id="request-rows"></tbody></table></div></section>
+      <section class="panel" id="garages"><div class="panel-head"><div><h2>Garage accreditation</h2><p>Review partner details and maintain the approved network.</p></div><button class="button secondary small" data-export="garages" type="button">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Garage / owner</th><th>Contact</th><th>Location</th><th>Capabilities</th><th>Status</th><th>Actions</th></tr></thead><tbody id="garage-rows"></tbody></table></div></section>
+      <section class="panel" id="jobs"><div class="panel-head"><div><h2>Jobs &amp; schedules</h2><p>Workshop workload, assignments, and completion tracking.</p></div><button class="button secondary small" data-export="jobs" type="button">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Job</th><th>Customer / vehicle</th><th>Garage</th><th>Service slot</th><th>Assigned resources</th><th>Status</th></tr></thead><tbody id="job-rows"></tbody></table></div></section>
+      <section class="panel" id="inventory"><div class="panel-head"><div><h2>Parts &amp; purchase orders</h2><p>Shared catalog, stock thresholds, suppliers, and fulfillment state.</p></div></div><div class="table-wrap"><table><thead><tr><th>Part / SKU</th><th>Supplier</th><th>Stock</th><th>Minimum</th><th>Price</th><th>Availability</th></tr></thead><tbody id="part-rows"></tbody></table></div><div class="table-wrap"><table><thead><tr><th>Purchase order</th><th>Garage</th><th>Supplier</th><th>Items</th><th>Created</th><th>Status</th></tr></thead><tbody id="order-rows"></tbody></table></div></section>
+      <section class="panel" id="customers"><div class="panel-head"><div><h2>Customers &amp; fleets</h2><p>Account coverage, registered vehicles, and fleet activity.</p></div></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Contact</th><th>Vehicles</th><th>Open requests</th></tr></thead><tbody id="customer-rows"></tbody></table></div><div class="table-wrap"><table><thead><tr><th>Fleet vehicle</th><th>Owner</th><th>Type</th><th>Next service</th><th>Status</th></tr></thead><tbody id="fleet-rows"></tbody></table></div></section>
+      <section class="panel" id="conversations"><div class="panel-head"><div><h2>Customer conversations</h2><p>Review service-related communication and message history.</p></div></div><div class="table-wrap"><table><thead><tr><th>Request</th><th>Participants</th><th>Latest message</th><th>Updated</th><th>Message history</th></tr></thead><tbody id="conversation-rows"></tbody></table></div></section>
+      <section class="panel" id="accounts"><div class="panel-head"><div><h2>Accounts &amp; authorization</h2><p>Review user roles and disable access when required. Passwords and session tokens are never displayed.</p></div></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Linked account</th><th>Created</th><th>Access</th><th>Actions</th></tr></thead><tbody id="user-rows"></tbody></table></div></section>
+      <section class="panel" id="disputes"><div class="panel-head"><div><h2>Customer protection</h2><p>Resolve open complaints and retain a decision trail.</p></div></div><div class="table-wrap"><table><thead><tr><th>Dispute</th><th>Request</th><th>Customer</th><th>Reason</th><th>Opened</th><th>Status</th><th>Actions</th></tr></thead><tbody id="dispute-rows"></tbody></table></div></section>
+      <section class="panel" id="audit"><div class="panel-head"><div><h2>Security &amp; activity audit</h2><p>Authentication events, administrative actions, and system activity.</p></div></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th></tr></thead><tbody id="audit-rows"></tbody></table></div></section>
+    </main>
+  </div>
+  <script src="js/emecho-admin.js" defer></script>
+</body>
+</html>
