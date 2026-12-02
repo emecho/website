@@ -223,6 +223,17 @@
       </form>
       <p class="form-message" id="tracking-message" role="status" aria-live="polite"></p>
       <div class="tracking-result" id="tracking-result" hidden></div>
+      <section class="customer-portal" id="customer-portal" aria-labelledby="customer-portal-title" hidden>
+        <div class="customer-portal-heading">
+          <div><p class="eyebrow">YOUR EMECHO ACCOUNT</p><h2 id="customer-portal-title">Your service requests</h2></div>
+          <div class="request-actions">
+            <button type="button" class="button button-secondary" id="refresh-customer-requests">Refresh requests</button>
+            <button type="button" class="button button-secondary" id="customer-signout">Sign out</button>
+          </div>
+        </div>
+        <p class="form-message" id="customer-portal-message" role="status" aria-live="polite"></p>
+        <div class="customer-request-list" id="customer-request-list"></div>
+      </section>
     </section>
 
     <section class="vehicle-section shell" id="vehicles" aria-labelledby="vehicles-title">

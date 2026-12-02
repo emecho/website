@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251d">
+  <title>Parts &amp; inventory · Emecho</title>
+  <link rel="stylesheet" href="css/emecho-admin.css">
+</head>
+<body data-admin-page="inventory">
+  <header class="topbar">
+    <a class="brand" href="admin.html"><span class="brand-mark" aria-hidden="true">⌁</span><span>emecho.<small>OPERATIONS CONSOLE</small></span></a>
+    <div class="account"><span class="account-name" id="admin-identity"></span><button class="button secondary small" id="logout-button" type="button" hidden>Sign out</button><a class="quiet-link" href="index.html">Customer site ↗</a></div>
+  </header>
+  <p class="notice" id="admin-message" role="status" aria-live="polite" hidden></p>
+  <section class="signin-wrap" id="signin-view">
+    <form class="signin-card" id="signin-form"><p class="eyebrow">SECURE ADMINISTRATION</p><h1>Welcome back.</h1><p class="intro">Sign in with an Emecho administrator or superuser account to review network activity and manage access.</p><label class="field"><span>Email or username</span><input name="identifier" type="text" autocomplete="username" required></label><label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">Sign in securely</button></form>
+  </section>
+  <div class="dashboard" id="dashboard-view" hidden>
+    <nav class="sidebar" aria-label="Admin pages">
+      <div class="sidebar-label">NETWORK OPERATIONS</div>
+      <a data-page="overview" href="admin.html"><span>◫</span>Overview</a><a data-page="operations" href="admin-operations.html"><span>↗</span>Service operations</a><a data-page="network" href="admin-network.html"><span>⌂</span>Network</a><a class="active" data-page="inventory" href="admin-inventory.html"><span>◇</span>Inventory</a><a data-page="governance" href="admin-governance.html"><span>⚑</span>Governance</a>
+    </nav>
+    <main>
+      <div class="page-heading"><div><p class="eyebrow">SUPPLY CHAIN VISIBILITY</p><h1>Parts &amp; inventory</h1><p>Review catalog barcodes, garage-level stock, reservations, movements, and purchase orders.</p></div><button class="button secondary" id="refresh-button" type="button">Refresh data</button></div>
+      <section class="panel"><h2>Shared parts catalog</h2><div class="table-wrap"><table><thead><tr><th>Part / SKU</th><th>EAN-13 barcode</th><th>Supplier</th><th>Minimum</th><th>Price</th><th>Catalog status</th></tr></thead><tbody id="part-rows"></tbody></table></div>
+        <h3>Stock by garage</h3><div class="table-wrap"><table><thead><tr><th>Garage</th><th>Part / barcode</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Minimum</th><th>Stock status</th></tr></thead><tbody id="inventory-rows"></tbody></table></div>
+        <h3>Recent stock movements</h3><div class="table-wrap"><table><thead><tr><th>Time</th><th>Garage</th><th>Part</th><th>Movement</th><th>Change</th><th>On hand after</th><th>Reference</th><th>Actor</th></tr></thead><tbody id="inventory-movement-rows"></tbody></table></div>
+      </section>
+      <section class="panel"><div class="panel-head"><div><h2>Purchase orders</h2><p>Order status and garage receiving history.</p></div></div><div class="table-wrap"><table><thead><tr><th>Purchase order</th><th>Garage</th><th>Supplier</th><th>Items</th><th>Created</th><th>Status</th></tr></thead><tbody id="order-rows"></tbody></table></div></section>
+    </main>
+  </div>
+  <script src="js/emecho-admin.js" defer></script>
+</body>
+</html>

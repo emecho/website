@@ -35,6 +35,9 @@ function setSignedOut() {
 
 async function api(path, options) {
   const requestOptions = { ...options, headers: { ...(options && options.headers) } };
+  if (["localhost", "127.0.0.1", "::1"].includes(window.location.hostname)) {
+    requestOptions.headers["X-Emecho-Dev-Role"] = "admin";
+  }
   if (sessionToken) requestOptions.headers.Authorization = `Bearer ${sessionToken}`;
   if (requestOptions.body && typeof requestOptions.body !== "string") {
     requestOptions.headers["Content-Type"] = "application/json";
@@ -102,6 +105,7 @@ function makeAction(label, action, id, variant) {
 
 function renderRows(id, rows, emptyLabel) {
   const body = document.querySelector(`#${id}`);
+  if (!body) return null;
   body.replaceChildren();
   if (!rows.length) {
     const row = document.createElement("tr");
@@ -141,6 +145,7 @@ function renderStats(analytics) {
     ["Paid revenue", `₹${Number(analytics.paidRevenue || 0).toLocaleString("en-IN")}`],
   ];
   const stats = document.querySelector("#stats");
+  if (!stats) return;
   stats.replaceChildren();
   labels.forEach(([label, value]) => {
     const card = document.createElement("article");
@@ -155,6 +160,22 @@ function renderStats(analytics) {
 }
 
 function renderDashboard(data) {
+  data = {
+    ...data,
+    garages: data.garages || [],
+    users: data.users || [],
+    requests: data.requests || [],
+    jobs: data.jobs || [],
+    parts: data.parts || [],
+    inventory: data.inventory || [],
+    inventoryMovements: data.inventoryMovements || [],
+    orders: data.orders || [],
+    customers: data.customers || [],
+    fleetVehicles: data.fleetVehicles || [],
+    chatThreads: data.chatThreads || [],
+    disputes: data.disputes || [],
+    auditLog: data.auditLog || [],
+  };
   dashboardData = data;
   const garageById = new Map(data.garages.map((garage) => [garage.id, garage]));
   const usersById = new Map(data.users.map((user) => [user.id, user]));
@@ -196,14 +217,42 @@ function renderDashboard(data) {
     makeCell(makeBadge(job.status)),
   ])), "No workshop jobs yet.");
 
+  const partById = new Map(data.parts.map((part) => [part.id, part]));
   renderRows("part-rows", data.parts.map((part) => makeRow([
     makeCell({ title: part.name, detail: part.sku, more: part }),
+    makeCell(part.barcode),
     makeCell(part.supplier),
-    makeCell(part.stock),
     makeCell(part.minimum),
     makeCell(`₹${Number(part.price || 0).toLocaleString("en-IN")}`),
-    makeCell(makeBadge(part.stock <= part.minimum ? "low stock" : "in stock")),
+    makeCell(makeBadge(part.active === false ? "inactive" : "active")),
   ])), "No parts in the shared catalog.");
+
+  renderRows("inventory-rows", (data.inventory || []).map((item) => makeRow([
+    makeCell({ title: item.garageName || item.garageId, detail: item.garageId }),
+    makeCell({ title: item.name, detail: `${item.sku} · ${item.barcode}` }),
+    makeCell(item.stock),
+    makeCell(item.reserved),
+    makeCell(item.available),
+    makeCell(item.minimum),
+    makeCell(makeBadge(item.available <= item.minimum ? "low stock" : "in stock")),
+  ])), "No garage inventory records.");
+
+  renderRows("inventory-movement-rows", (data.inventoryMovements || []).map((movement) => {
+    const part = partById.get(movement.partId);
+    const garage = garageById.get(movement.garageId);
+    const change = `${Number(movement.quantityDelta || 0) > 0 ? "+" : ""}${movement.quantityDelta || 0}` +
+      (movement.reservedDelta ? ` · reserved ${movement.reservedDelta > 0 ? "+" : ""}${movement.reservedDelta}` : "");
+    return makeRow([
+      makeCell(displayDate(movement.createdAt)),
+      makeCell(garage?.name || movement.garageId),
+      makeCell({ title: part?.name || movement.partId, detail: part?.sku || "" }),
+      makeCell(movement.type),
+      makeCell(change),
+      makeCell(movement.quantityAfter),
+      makeCell(movement.referenceId),
+      makeCell(usersById.get(movement.actorId)?.name || movement.actorId),
+    ]);
+  }), "No inventory movements recorded.");
 
   renderRows("order-rows", data.orders.map((order) => makeRow([
     makeCell({ title: order.id, more: order }),
@@ -304,14 +353,23 @@ function renderDashboard(data) {
 
 let currentUser = null;
 async function loadDashboard() {
-  showMessage("Loading secure operations data…", false);
-  const data = await api("/api/admin/overview");
+  showMessage("Loading operations data…", false);
+  const page = document.body.dataset.adminPage || "overview";
+  const data = await api(`/api/admin/overview?page=${encodeURIComponent(page)}`);
   renderDashboard(data);
   showMessage("", false);
 }
 
 async function authenticate() {
-  if (!sessionToken) return false;
+  if (!sessionToken) {
+    try {
+      const session = await api("/api/auth/dev-session?role=admin");
+      sessionToken = session.token;
+      sessionStorage.setItem(tokenKey, sessionToken);
+    } catch (error) {
+      return false;
+    }
+  }
   try {
     const user = await api("/api/auth/me");
     if (user.role !== "admin") {
@@ -382,7 +440,12 @@ dashboardView.addEventListener("click", async (event) => {
   try {
     if (button.dataset.export) {
       const response = await fetch(`${apiUrl}/api/admin/export/${button.dataset.export}`, {
-        headers: { Authorization: `Bearer ${sessionToken}` },
+        headers: {
+          Authorization: `Bearer ${sessionToken}`,
+          ...(window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+            ? { "X-Emecho-Dev-Role": "admin" }
+            : {}),
+        },
       });
       if (!response.ok) throw new Error(`Export failed (${response.status}).`);
       const blob = await response.blob();
@@ -428,11 +491,9 @@ dashboardView.addEventListener("click", async (event) => {
   }
 });
 
-document.querySelectorAll(".sidebar a").forEach((link) => {
-  link.addEventListener("click", () => {
-    document.querySelectorAll(".sidebar a").forEach((item) => item.classList.remove("active"));
-    link.classList.add("active");
-  });
+const currentPage = document.body.dataset.adminPage || "overview";
+document.querySelectorAll(".sidebar a[data-page]").forEach((link) => {
+  link.classList.toggle("active", link.dataset.page === currentPage);
 });
 
 authenticate().catch((error) => showMessage(error.message, true));

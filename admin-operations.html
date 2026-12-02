@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251d">
+  <title>Service operations · Emecho</title>
+  <link rel="stylesheet" href="css/emecho-admin.css">
+</head>
+<body data-admin-page="operations">
+  <header class="topbar">
+    <a class="brand" href="admin.html"><span class="brand-mark" aria-hidden="true">⌁</span><span>emecho.<small>OPERATIONS CONSOLE</small></span></a>
+    <div class="account"><span class="account-name" id="admin-identity"></span><button class="button secondary small" id="logout-button" type="button" hidden>Sign out</button><a class="quiet-link" href="index.html">Customer site ↗</a></div>
+  </header>
+  <p class="notice" id="admin-message" role="status" aria-live="polite" hidden></p>
+  <section class="signin-wrap" id="signin-view">
+    <form class="signin-card" id="signin-form"><p class="eyebrow">SECURE ADMINISTRATION</p><h1>Welcome back.</h1><p class="intro">Sign in with an Emecho administrator or superuser account to review network activity and manage access.</p><label class="field"><span>Email or username</span><input name="identifier" type="text" autocomplete="username" required></label><label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label><button class="button" type="submit">Sign in securely</button></form>
+  </section>
+  <div class="dashboard" id="dashboard-view" hidden>
+    <nav class="sidebar" aria-label="Admin pages">
+      <div class="sidebar-label">NETWORK OPERATIONS</div>
+      <a data-page="overview" href="admin.html"><span>◫</span>Overview</a><a class="active" data-page="operations" href="admin-operations.html"><span>↗</span>Service operations</a><a data-page="network" href="admin-network.html"><span>⌂</span>Network</a><a data-page="inventory" href="admin-inventory.html"><span>◇</span>Inventory</a><a data-page="governance" href="admin-governance.html"><span>⚑</span>Governance</a>
+    </nav>
+    <main>
+      <div class="page-heading"><div><p class="eyebrow">CUSTOMER SERVICE LIFECYCLE</p><h1>Service operations</h1><p>Review incoming requests, workshop schedules, and conversations in one workspace.</p></div><button class="button secondary" id="refresh-button" type="button">Refresh data</button></div>
+      <section class="panel"><div class="panel-head"><div><h2>Service requests</h2><p>Customer details, preferred slots, quotes, and current status.</p></div><button class="button secondary small" data-export="requests" type="button">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Request / customer</th><th>Vehicle &amp; issue</th><th>Garage</th><th>Preferred slot</th><th>Status</th></tr></thead><tbody id="request-rows"></tbody></table></div></section>
+      <section class="panel"><div class="panel-head"><div><h2>Jobs &amp; schedules</h2><p>Workshop workload, assignments, and completion tracking.</p></div><button class="button secondary small" data-export="jobs" type="button">Export CSV</button></div><div class="table-wrap"><table><thead><tr><th>Job</th><th>Customer / vehicle</th><th>Garage</th><th>Service slot</th><th>Assigned resources</th><th>Status</th></tr></thead><tbody id="job-rows"></tbody></table></div></section>
+      <section class="panel"><div class="panel-head"><div><h2>Customer conversations</h2><p>Review service-related communication and message history.</p></div></div><div class="table-wrap"><table><thead><tr><th>Request</th><th>Participants</th><th>Latest message</th><th>Updated</th><th>Message history</th></tr></thead><tbody id="conversation-rows"></tbody></table></div></section>
+    </main>
+  </div>
+  <script src="js/emecho-admin.js" defer></script>
+</body>
+</html>

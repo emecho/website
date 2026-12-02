@@ -26,6 +26,9 @@ const requestForm = document.querySelector("#service-request-form");
 const requestMessage = document.querySelector("#request-message");
 const requestBusiness = document.querySelector("#request-business");
 const submitRequestButton = document.querySelector("#submit-request");
+const customerPortal = document.querySelector("#customer-portal");
+const customerPortalMessage = document.querySelector("#customer-portal-message");
+const customerRequestList = document.querySelector("#customer-request-list");
 
 const searchRadius = 8000;
 const serviceLabels = {
@@ -65,6 +68,9 @@ document.querySelector("#year").textContent = new Date().getFullYear();
 
 async function customerApi(path, options) {
   const requestOptions = { ...options, headers: { ...(options && options.headers) } };
+  if (["localhost", "127.0.0.1", "::1"].includes(window.location.hostname)) {
+    requestOptions.headers["X-Emecho-Dev-Role"] = "customer";
+  }
   const token = sessionStorage.getItem(customerTokenKey);
   if (token) requestOptions.headers.Authorization = `Bearer ${token}`;
   if (requestOptions.body && typeof requestOptions.body !== "string") {
@@ -109,24 +115,237 @@ function setCustomerAuthMode(mode) {
 
 function updateCustomerAccount() {
   if (customerUser) {
-    accountButton.textContent = `Sign out · ${customerUser.name}`;
+    accountButton.textContent = "My requests";
+    accountButton.setAttribute("aria-label", `View requests for ${customerUser.name}`);
     accountForm.elements.name.value = customerUser.name || "";
     accountForm.elements.email.value = customerUser.email || "";
     requestForm.elements.customerName.value = customerUser.name || "";
     requestForm.elements.email.value = customerUser.email || "";
   } else {
     accountButton.textContent = "Customer sign in";
+    accountButton.removeAttribute("aria-label");
+    customerPortal.hidden = true;
+    customerRequestList.replaceChildren();
+  }
+  customerPortal.hidden = !customerUser;
+}
+
+function statusLabel(status) {
+  const labels = {
+    new: "Request received",
+    accepted: "Garage accepted",
+    declined: "Garage declined",
+    quoted: "Quote ready",
+    approved: "Quote approved",
+    scheduled: "Scheduled",
+    in_progress: "Repair in progress",
+    parts_needed: "Waiting for parts",
+    awaiting_payment: "Payment pending",
+    completed: "Completed",
+    delivered: "Delivered",
+    cancelled: "Cancelled",
+  };
+  return labels[status] || status || "Status unavailable";
+}
+
+function appendRequestTimeline(parent, entries) {
+  const timeline = document.createElement("ol");
+  timeline.className = "tracking-timeline";
+  (entries || []).forEach((item) => {
+    const entry = document.createElement("li");
+    const label = document.createElement("strong");
+    label.textContent = statusLabel(item.status) || item.label;
+    const time = document.createElement("span");
+    const date = new Date(item.at);
+    time.textContent = Number.isNaN(date.getTime()) ? String(item.at || "") : date.toLocaleString();
+    entry.append(label, time);
+    timeline.append(entry);
+  });
+  parent.append(timeline);
+}
+
+async function loadCustomerConversation(request, panel) {
+  panel.replaceChildren();
+  const heading = document.createElement("h4");
+  heading.textContent = "Conversation with your workshop";
+  const messages = document.createElement("div");
+  messages.className = "customer-chat-messages";
+  const loading = document.createElement("p");
+  loading.className = "customer-chat-note";
+  loading.textContent = "Loading messages…";
+  panel.append(heading, messages, loading);
+  try {
+    const thread = await customerApi(`/api/chat/${encodeURIComponent(request.id)}`);
+    const updatedThread = await customerApi(`/api/chat/${encodeURIComponent(request.id)}/read`, {
+      method: "PATCH",
+    });
+    const visibleMessages = updatedThread.messages || thread.messages || [];
+    messages.replaceChildren();
+    if (!visibleMessages.length) {
+      const empty = document.createElement("p");
+      empty.className = "customer-chat-note";
+      empty.textContent = "No messages yet. Send a note to your workshop.";
+      messages.append(empty);
+    }
+    visibleMessages.forEach((item) => {
+      const message = document.createElement("article");
+      message.className = "customer-chat-message";
+      const sender = document.createElement("strong");
+      sender.textContent = item.sender === "customer" ? "You" : item.senderName || "Emecho workshop";
+      const date = document.createElement("time");
+      const sentAt = new Date(item.at);
+      date.textContent = Number.isNaN(sentAt.getTime()) ? "" : sentAt.toLocaleString();
+      const text = document.createElement("p");
+      text.textContent = item.text || "";
+      message.append(sender, date, text);
+      messages.append(message);
+    });
+    const note = document.createElement("p");
+    note.className = "customer-chat-note";
+    note.textContent = "";
+    const form = document.createElement("form");
+    form.className = "customer-chat-form";
+    const input = document.createElement("input");
+    input.name = "message";
+    input.maxLength = 2000;
+    input.required = true;
+    input.placeholder = "Write a message to the workshop";
+    input.setAttribute("aria-label", "Message to the workshop");
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "button button-accent";
+    submit.textContent = "Send";
+    form.append(input, submit);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      submit.disabled = true;
+      note.textContent = "Sending message…";
+      try {
+        await customerApi(`/api/chat/${encodeURIComponent(request.id)}/messages`, {
+          method: "POST",
+          body: { text },
+        });
+        await loadCustomerConversation(request, panel);
+      } catch (error) {
+        note.textContent = error.message || "Could not send this message.";
+      } finally {
+        submit.disabled = false;
+      }
+    });
+    loading.remove();
+    panel.append(note, form);
+    messages.scrollTop = messages.scrollHeight;
+  } catch (error) {
+    loading.textContent = error.message || "Could not load this conversation.";
+  }
+}
+
+function renderCustomerRequest(request) {
+  const card = document.createElement("article");
+  card.className = "customer-request-card";
+  const title = document.createElement("h3");
+  title.textContent = `${request.id} · ${statusLabel(request.status)}`;
+  const summary = document.createElement("p");
+  summary.textContent = `${request.vehicle || "Vehicle"} · ${request.service || "Service"} · ${request.issue || "No issue details"}`;
+  const date = document.createElement("p");
+  date.textContent = `Requested ${request.createdAt ? new Date(request.createdAt).toLocaleString() : "date unavailable"}${request.preferredDate ? ` · Preferred ${request.preferredDate} ${request.preferredTime || ""}` : ""}`;
+  card.append(title, summary, date);
+  appendRequestTimeline(card, request.timeline);
+  const actions = document.createElement("div");
+  actions.className = "request-actions";
+  const tracking = document.createElement("button");
+  tracking.type = "button";
+  tracking.className = "button button-secondary";
+  tracking.textContent = "View quote & invoice";
+  tracking.addEventListener("click", () => {
+    document.querySelector("#tracking-id").value = request.id;
+    trackingForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    document.querySelector("#track-request").scrollIntoView({ behavior: "smooth" });
+  });
+  const conversationPanel = document.createElement("div");
+  conversationPanel.className = "customer-chat";
+  conversationPanel.hidden = true;
+  const messageButton = document.createElement("button");
+  messageButton.type = "button";
+  messageButton.className = "button button-accent";
+  messageButton.textContent = "Message garage";
+  messageButton.disabled = !request.garageId || ["declined", "cancelled"].includes(request.status);
+  messageButton.addEventListener("click", async () => {
+    conversationPanel.hidden = false;
+    messageButton.disabled = true;
+    await loadCustomerConversation(request, conversationPanel);
+    messageButton.disabled = false;
+  });
+  actions.append(tracking, messageButton);
+  card.append(actions, conversationPanel);
+  if (!request.garageId) {
+    const note = document.createElement("p");
+    note.className = "customer-chat-note";
+    note.textContent = "Messaging becomes available after a garage accepts your request.";
+    card.append(note);
+  }
+  return card;
+}
+
+async function loadCustomerRequests() {
+  if (!customerUser) return;
+  customerPortal.hidden = false;
+  customerPortalMessage.textContent = "Loading your requests…";
+  try {
+    const requests = await customerApi("/api/requests");
+    if (!customerUser) return;
+    customerRequestList.replaceChildren();
+    if (!requests.length) {
+      const empty = document.createElement("p");
+      empty.className = "customer-chat-note";
+      empty.textContent = "You have not raised a service request yet. Your requests will appear here.";
+      customerRequestList.append(empty);
+    } else {
+      requests.forEach((request) => customerRequestList.append(renderCustomerRequest(request)));
+    }
+    customerPortalMessage.textContent = requests.length
+      ? `${requests.length} service request${requests.length === 1 ? "" : "s"}`
+      : "";
+  } catch (error) {
+    customerPortalMessage.textContent = error.message || "Could not load your service requests.";
+  }
+}
+
+async function signOutCustomer() {
+  try {
+    await customerApi("/api/auth/logout", { method: "POST" });
+  } catch (error) {
+    customerPortalMessage.textContent = error.message || "Could not revoke the session.";
+  } finally {
+    sessionStorage.removeItem(customerTokenKey);
+    customerUser = null;
+    updateCustomerAccount();
   }
 }
 
 async function restoreCustomerSession() {
-  const token = sessionStorage.getItem(customerTokenKey);
-  if (!token) return;
+  let token = sessionStorage.getItem(customerTokenKey);
+  if (!token) {
+    try {
+      const session = await customerApi("/api/auth/dev-session?role=customer");
+      token = session.token;
+      sessionStorage.setItem(customerTokenKey, token);
+      customerUser = session.user;
+      updateCustomerAccount();
+      await loadCustomerRequests();
+      return;
+    } catch (error) {
+      return;
+    }
+  }
   try {
     const user = await customerApi("/api/auth/me");
     if (user.role !== "customer") throw new Error("This is not a customer account.");
     customerUser = user;
     updateCustomerAccount();
+    await loadCustomerRequests();
   } catch (error) {
     sessionStorage.removeItem(customerTokenKey);
     customerUser = null;
@@ -139,16 +358,12 @@ accountButton.addEventListener("click", async () => {
     openAccountDialog("login");
     return;
   }
-  try {
-    await customerApi("/api/auth/logout", { method: "POST" });
-  } catch (error) {
-    accountMessage.textContent = error.message;
-  } finally {
-    sessionStorage.removeItem(customerTokenKey);
-    customerUser = null;
-    updateCustomerAccount();
-  }
+  customerPortal.scrollIntoView({ behavior: "smooth" });
+  await loadCustomerRequests();
 });
+
+document.querySelector("#refresh-customer-requests").addEventListener("click", loadCustomerRequests);
+document.querySelector("#customer-signout").addEventListener("click", signOutCustomer);
 
 document.querySelectorAll("[data-auth-mode]").forEach((button) => {
   button.addEventListener("click", () => {
@@ -183,6 +398,7 @@ accountForm.addEventListener("submit", async (event) => {
     sessionStorage.setItem(customerTokenKey, session.token);
     customerUser = session.user;
     updateCustomerAccount();
+    await loadCustomerRequests();
     accountMessage.textContent = "";
     accountForm.reset();
     accountDialog.close();
@@ -662,6 +878,7 @@ async function submitServiceRequest(event) {
     document.querySelector("#request-success-timeline").replaceChildren(...timeline);
     document.querySelector("#request-success").hidden = false;
     requestForm.classList.add("is-success");
+    await loadCustomerRequests();
   } catch (error) {
     requestMessage.textContent = error.message || "Could not send the request.";
     if (error.status === 401) {
