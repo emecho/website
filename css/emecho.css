@@ -427,6 +427,30 @@ h1, h2, h3, p { margin-top: 0; }
 .customer-portal-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .customer-portal-heading .eyebrow { margin-bottom: 7px; }
 .customer-portal-heading h2 { margin: 0; font-size: 23px; }
+.customer-vehicles { margin-top: 24px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #f7f9f7; }
+.customer-vehicles-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+.customer-vehicles-heading .eyebrow { margin-bottom: 6px; }
+.customer-vehicles-heading h3,.customer-requests-heading h3 { margin: 0; font-size: 17px; }
+.customer-vehicles-heading > p { max-width: 310px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.customer-vehicle-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.customer-vehicle-form label { display: grid; gap: 5px; color: var(--ink); font-size: 10px; font-weight: 800; }
+.customer-vehicle-form input,.customer-vehicle-form select { width: 100%; min-width: 0; min-height: 40px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 11px; }
+.customer-vehicle-actions { display: flex; align-items: end; gap: 8px; }
+.customer-vehicle-actions .button { min-height: 40px; padding-inline: 12px; font-size: 10px; }
+#cancel-customer-vehicle-edit[hidden] { display: none; }
+.customer-vehicle-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.customer-vehicle-card { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.customer-vehicle-card h4 { margin: 0; font-size: 13px; }
+.customer-vehicle-card p { margin: 5px 0; color: var(--muted); font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.vehicle-reminder { display: inline-flex; margin-top: 5px; padding: 5px 8px; border-radius: 20px; color: var(--accent-dark); background: #e8f4e9; font-size: 9px; font-weight: 900; }
+.vehicle-reminder.is-due { color: #a63e36; background: #fbe9e6; }
+.vehicle-reminder.is-upcoming { color: #8a5717; background: #fff0dc; }
+.vehicle-history { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); }
+.vehicle-history strong { color: var(--ink); font-size: 10px; }
+.customer-vehicle-card .request-actions { justify-content: flex-start; margin-top: 8px; }
+.customer-vehicle-card .request-actions .button { min-height: 34px; padding-inline: 10px; font-size: 9px; }
+.customer-requests-heading { margin-top: 24px; }
+.customer-requests-heading .eyebrow { margin-bottom: 5px; }
 .customer-request-list { display: grid; gap: 12px; margin-top: 15px; }
 .customer-request-card { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 .customer-request-card h3 { margin: 0; font-size: 15px; }
@@ -466,6 +490,13 @@ h1, h2, h3, p { margin-top: 0; }
   .customer-portal-heading { align-items: flex-start; flex-direction: column; }
   .customer-portal-heading .request-actions { width: 100%; }
   .customer-portal-heading .request-actions .button { flex: 1; }
+  .customer-vehicles { padding: 13px; }
+  .customer-vehicles-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .customer-vehicle-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .customer-vehicle-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 390px) {
+  .customer-vehicle-form { grid-template-columns: 1fr; }
   .customer-chat-form { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -164,6 +164,8 @@
         <input name="location" type="hidden" id="request-location">
         <input name="service" type="hidden" id="request-service">
         <input name="garageId" type="hidden" id="request-garage-id">
+        <input name="vehicleId" type="hidden">
+        <input name="odometer" type="hidden">
         <p class="form-message" id="request-message" role="status" aria-live="polite"></p>
         <div class="request-actions">
           <button type="button" class="button button-secondary" id="cancel-request">Cancel</button>
@@ -225,13 +227,44 @@
       <div class="tracking-result" id="tracking-result" hidden></div>
       <section class="customer-portal" id="customer-portal" aria-labelledby="customer-portal-title" hidden>
         <div class="customer-portal-heading">
-          <div><p class="eyebrow">YOUR EMECHO ACCOUNT</p><h2 id="customer-portal-title">Your service requests</h2></div>
+          <div><p class="eyebrow">YOUR EMECHO ACCOUNT</p><h2 id="customer-portal-title">Your service &amp; vehicles</h2></div>
           <div class="request-actions">
-            <button type="button" class="button button-secondary" id="refresh-customer-requests">Refresh requests</button>
+            <button type="button" class="button button-secondary" id="refresh-customer-requests">Refresh account</button>
             <button type="button" class="button button-secondary" id="customer-signout">Sign out</button>
           </div>
         </div>
         <p class="form-message" id="customer-portal-message" role="status" aria-live="polite"></p>
+        <section class="customer-vehicles" aria-labelledby="customer-vehicles-title">
+          <div class="customer-vehicles-heading">
+            <div><p class="eyebrow">VEHICLE SERVICE PASSPORT</p><h3 id="customer-vehicles-title">Maintenance reminders</h3></div>
+            <p>Keep mileage and next-service targets current. Reminders are based on the details you enter.</p>
+          </div>
+          <form id="customer-vehicle-form" class="customer-vehicle-form">
+            <input type="hidden" name="vehicleId">
+            <label><span>Vehicle name / model</span><input name="name" required maxlength="100" placeholder="Hyundai Creta"></label>
+            <label><span>Registration</span><input name="plate" required maxlength="20" placeholder="KA 01 AB 1234"></label>
+            <label><span>Vehicle type</span>
+              <select name="type" required>
+                <option value="two_wheelers">Motorcycle / scooter</option>
+                <option value="cars">Car / SUV</option>
+                <option value="electric">Electric vehicle</option>
+                <option value="light_commercial">Van / pickup</option>
+                <option value="heavy_commercial">Truck / bus</option>
+                <option value="agricultural">Tractor / farm vehicle</option>
+              </select>
+            </label>
+            <label><span>Current odometer (km)</span><input name="odometer" type="number" min="0" step="1" required value="0"></label>
+            <label><span>Next service date</span><input name="nextServiceAt" type="date"></label>
+            <label><span>Next service odometer (km)</span><input name="nextServiceOdometer" type="number" min="0" step="1" placeholder="Optional"></label>
+            <div class="customer-vehicle-actions">
+              <button type="submit" class="button button-accent" id="save-customer-vehicle">Add vehicle</button>
+              <button type="button" class="button button-secondary" id="cancel-customer-vehicle-edit" hidden>Cancel edit</button>
+            </div>
+          </form>
+          <p class="form-message" id="customer-vehicle-message" role="status" aria-live="polite"></p>
+          <div class="customer-vehicle-list" id="customer-vehicle-list"></div>
+        </section>
+        <div class="customer-requests-heading"><p class="eyebrow">SERVICE ACTIVITY</p><h3>Your requests</h3></div>
         <div class="customer-request-list" id="customer-request-list"></div>
       </section>
     </section>

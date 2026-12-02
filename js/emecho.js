@@ -29,6 +29,11 @@ const submitRequestButton = document.querySelector("#submit-request");
 const customerPortal = document.querySelector("#customer-portal");
 const customerPortalMessage = document.querySelector("#customer-portal-message");
 const customerRequestList = document.querySelector("#customer-request-list");
+const customerVehicleForm = document.querySelector("#customer-vehicle-form");
+const customerVehicleList = document.querySelector("#customer-vehicle-list");
+const customerVehicleMessage = document.querySelector("#customer-vehicle-message");
+const saveCustomerVehicleButton = document.querySelector("#save-customer-vehicle");
+const cancelCustomerVehicleEditButton = document.querySelector("#cancel-customer-vehicle-edit");
 
 const searchRadius = 8000;
 const serviceLabels = {
@@ -61,6 +66,8 @@ let activeMapSearch;
 const emechoApiUrl = window.EMECHO_API_URL || "http://127.0.0.1:3000";
 const customerTokenKey = "emecho-customer-token";
 let customerUser = null;
+let customerVehicles = [];
+let pendingFleetVehicle = null;
 let customerAuthMode = "login";
 let serviceRequestPendingAuth = false;
 
@@ -115,8 +122,8 @@ function setCustomerAuthMode(mode) {
 
 function updateCustomerAccount() {
   if (customerUser) {
-    accountButton.textContent = "My requests";
-    accountButton.setAttribute("aria-label", `View requests for ${customerUser.name}`);
+    accountButton.textContent = "My garage";
+    accountButton.setAttribute("aria-label", `View vehicles and service requests for ${customerUser.name}`);
     accountForm.elements.name.value = customerUser.name || "";
     accountForm.elements.email.value = customerUser.email || "";
     requestForm.elements.customerName.value = customerUser.name || "";
@@ -126,6 +133,9 @@ function updateCustomerAccount() {
     accountButton.removeAttribute("aria-label");
     customerPortal.hidden = true;
     customerRequestList.replaceChildren();
+    customerVehicleList.replaceChildren();
+    customerVehicles = [];
+    resetCustomerVehicleForm();
   }
   customerPortal.hidden = !customerUser;
 }
@@ -279,6 +289,29 @@ function renderCustomerRequest(request) {
     messageButton.disabled = false;
   });
   actions.append(tracking, messageButton);
+  if (request.status === "declined" && !request.garageId && !request.invoice) {
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "button button-accent";
+    retry.textContent = "Try another garage";
+    retry.addEventListener("click", async () => {
+      retry.disabled = true;
+      customerPortalMessage.textContent = "Sharing your request with the garage network…";
+      try {
+        await customerApi(`/api/requests/${encodeURIComponent(request.id)}/reopen`, { method: "POST", body: {} });
+        await loadCustomerRequests();
+        customerPortalMessage.textContent = "Your request is back with the network. Another garage can accept it without you re-entering the details.";
+      } catch (error) {
+        customerPortalMessage.textContent = error.message || "Could not resend this request.";
+        retry.disabled = false;
+      }
+    });
+    actions.append(retry);
+    const retryNote = document.createElement("p");
+    retryNote.className = "customer-chat-note";
+    retryNote.textContent = "Resend this same request to the garage network and keep its existing history.";
+    card.append(retryNote);
+  }
   card.append(actions, conversationPanel);
   if (!request.garageId) {
     const note = document.createElement("p");
@@ -313,6 +346,151 @@ async function loadCustomerRequests() {
   }
 }
 
+function resetCustomerVehicleForm() {
+  if (!customerVehicleForm) return;
+  customerVehicleForm.reset();
+  customerVehicleForm.elements.vehicleId.value = "";
+  customerVehicleForm.elements.odometer.value = "0";
+  saveCustomerVehicleButton.textContent = "Add vehicle";
+  cancelCustomerVehicleEditButton.hidden = true;
+}
+
+function renderCustomerVehicle(vehicle) {
+  const card = document.createElement("article");
+  card.className = "customer-vehicle-card";
+  const title = document.createElement("h4");
+  title.textContent = `${vehicle.name} · ${vehicle.plate}`;
+  const currentMileage = document.createElement("p");
+  currentMileage.textContent = `Current odometer: ${Number(vehicle.odometer || 0).toLocaleString()} km`;
+  const reminder = document.createElement("span");
+  const reminderStatus = vehicle.serviceReminder && vehicle.serviceReminder.status || "not_scheduled";
+  reminder.className = `vehicle-reminder${reminderStatus === "due" ? " is-due" : reminderStatus === "upcoming" ? " is-upcoming" : ""}`;
+  const reminderLabels = {
+    due: "Service due",
+    upcoming: "Service coming up",
+    scheduled: "Reminder scheduled",
+    not_scheduled: "No reminder set",
+  };
+  reminder.textContent = reminderLabels[reminderStatus] || reminderLabels.not_scheduled;
+  card.append(title, currentMileage, reminder);
+  if (vehicle.nextServiceAt) {
+    const date = document.createElement("p");
+    date.textContent = `Next service date: ${new Date(`${vehicle.nextServiceAt}T00:00:00`).toLocaleDateString()}`;
+    card.append(date);
+  }
+  if (vehicle.nextServiceOdometer !== null && vehicle.nextServiceOdometer !== undefined) {
+    const mileage = document.createElement("p");
+    mileage.textContent = `Next service at: ${Number(vehicle.nextServiceOdometer).toLocaleString()} km`;
+    card.append(mileage);
+  }
+  const history = document.createElement("div");
+  history.className = "vehicle-history";
+  const historyTitle = document.createElement("strong");
+  historyTitle.textContent = "Recent service history";
+  history.append(historyTitle);
+  const entries = Array.isArray(vehicle.serviceHistory) ? vehicle.serviceHistory.slice(0, 3) : [];
+  if (!entries.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "Completed Emecho services for this vehicle will appear here.";
+    history.append(empty);
+  } else {
+    entries.forEach((entry) => {
+      const line = document.createElement("p");
+      const date = new Date(entry.completedAt);
+      line.textContent = `${entry.service || entry.issue || "Workshop service"} · ${Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString()}${entry.odometer == null ? "" : ` · ${Number(entry.odometer).toLocaleString()} km`}`;
+      history.append(line);
+    });
+  }
+  card.append(history);
+  const actions = document.createElement("div");
+  actions.className = "request-actions";
+  const edit = document.createElement("button");
+  edit.type = "button";
+  edit.className = "button button-secondary";
+  edit.textContent = "Update vehicle";
+  edit.addEventListener("click", () => {
+    customerVehicleForm.elements.vehicleId.value = vehicle.id;
+    customerVehicleForm.elements.name.value = vehicle.name || "";
+    customerVehicleForm.elements.plate.value = vehicle.plate || "";
+    customerVehicleForm.elements.type.value = vehicle.type || "cars";
+    customerVehicleForm.elements.odometer.value = String(vehicle.odometer || 0);
+    customerVehicleForm.elements.nextServiceAt.value = vehicle.nextServiceAt || "";
+    customerVehicleForm.elements.nextServiceOdometer.value = vehicle.nextServiceOdometer == null ? "" : String(vehicle.nextServiceOdometer);
+    saveCustomerVehicleButton.textContent = "Save vehicle";
+    cancelCustomerVehicleEditButton.hidden = false;
+    customerVehicleForm.scrollIntoView({ behavior: "smooth", block: "center" });
+    customerVehicleForm.elements.name.focus();
+  });
+  const book = document.createElement("button");
+  book.type = "button";
+  book.className = "button button-accent";
+  book.textContent = "Find service";
+  book.addEventListener("click", () => {
+    pendingFleetVehicle = vehicle;
+    serviceSelect.value = "service";
+    vehicleSelect.value = vehicle.type;
+    searchMessage.textContent = `Selected ${vehicle.name}. Enter your location to find a compatible service.`;
+    document.querySelector("#find-help").scrollIntoView({ behavior: "smooth" });
+    locationInput.focus({ preventScroll: true });
+  });
+  actions.append(edit, book);
+  card.append(actions);
+  return card;
+}
+
+async function loadCustomerVehicles() {
+  if (!customerUser) return;
+  customerVehicleMessage.textContent = "Loading your vehicles…";
+  try {
+    customerVehicles = await customerApi("/api/fleet");
+    if (!customerUser) return;
+    customerVehicleList.replaceChildren();
+    if (!customerVehicles.length) {
+      const empty = document.createElement("p");
+      empty.className = "customer-chat-note";
+      empty.textContent = "Add a vehicle to keep its service history and upcoming maintenance in one place.";
+      customerVehicleList.append(empty);
+    } else {
+      customerVehicles.forEach((vehicle) => customerVehicleList.append(renderCustomerVehicle(vehicle)));
+    }
+    customerVehicleMessage.textContent = "";
+  } catch (error) {
+    customerVehicleMessage.textContent = error.message || "Could not load your saved vehicles.";
+  }
+}
+
+customerVehicleForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const formData = new FormData(customerVehicleForm);
+  const vehicleId = String(formData.get("vehicleId") || "");
+  const payload = {
+    name: String(formData.get("name") || "").trim(),
+    plate: String(formData.get("plate") || "").trim(),
+    type: String(formData.get("type") || "cars"),
+    odometer: Number(formData.get("odometer")),
+    nextServiceAt: String(formData.get("nextServiceAt") || "") || null,
+    nextServiceOdometer: String(formData.get("nextServiceOdometer") || "") === ""
+      ? null
+      : Number(formData.get("nextServiceOdometer")),
+  };
+  saveCustomerVehicleButton.disabled = true;
+  customerVehicleMessage.textContent = vehicleId ? "Updating vehicle…" : "Saving vehicle…";
+  try {
+    await customerApi(vehicleId ? `/api/fleet/${encodeURIComponent(vehicleId)}` : "/api/fleet", {
+      method: vehicleId ? "PATCH" : "POST",
+      body: payload,
+    });
+    resetCustomerVehicleForm();
+    await loadCustomerVehicles();
+  } catch (error) {
+    customerVehicleMessage.textContent = error.message || "Could not save this vehicle.";
+  } finally {
+    saveCustomerVehicleButton.disabled = false;
+  }
+});
+
+cancelCustomerVehicleEditButton.addEventListener("click", resetCustomerVehicleForm);
+
 async function signOutCustomer() {
   try {
     await customerApi("/api/auth/logout", { method: "POST" });
@@ -321,6 +499,7 @@ async function signOutCustomer() {
   } finally {
     sessionStorage.removeItem(customerTokenKey);
     customerUser = null;
+    pendingFleetVehicle = null;
     updateCustomerAccount();
   }
 }
@@ -334,7 +513,7 @@ async function restoreCustomerSession() {
       sessionStorage.setItem(customerTokenKey, token);
       customerUser = session.user;
       updateCustomerAccount();
-      await loadCustomerRequests();
+      await Promise.all([loadCustomerRequests(), loadCustomerVehicles()]);
       return;
     } catch (error) {
       return;
@@ -345,7 +524,7 @@ async function restoreCustomerSession() {
     if (user.role !== "customer") throw new Error("This is not a customer account.");
     customerUser = user;
     updateCustomerAccount();
-    await loadCustomerRequests();
+    await Promise.all([loadCustomerRequests(), loadCustomerVehicles()]);
   } catch (error) {
     sessionStorage.removeItem(customerTokenKey);
     customerUser = null;
@@ -359,10 +538,12 @@ accountButton.addEventListener("click", async () => {
     return;
   }
   customerPortal.scrollIntoView({ behavior: "smooth" });
-  await loadCustomerRequests();
+  await Promise.all([loadCustomerRequests(), loadCustomerVehicles()]);
 });
 
-document.querySelector("#refresh-customer-requests").addEventListener("click", loadCustomerRequests);
+document.querySelector("#refresh-customer-requests").addEventListener("click", () =>
+  Promise.all([loadCustomerRequests(), loadCustomerVehicles()])
+);
 document.querySelector("#customer-signout").addEventListener("click", signOutCustomer);
 
 document.querySelectorAll("[data-auth-mode]").forEach((button) => {
@@ -398,7 +579,7 @@ accountForm.addEventListener("submit", async (event) => {
     sessionStorage.setItem(customerTokenKey, session.token);
     customerUser = session.user;
     updateCustomerAccount();
-    await loadCustomerRequests();
+    await Promise.all([loadCustomerRequests(), loadCustomerVehicles()]);
     accountMessage.textContent = "";
     accountForm.reset();
     accountDialog.close();
@@ -803,9 +984,19 @@ function openServiceRequest(name, place, location, service) {
   }
   requestMessage.textContent = "";
   requestForm.reset();
+  requestForm.elements.customerName.value = customerUser ? customerUser.name || "" : "";
+  requestForm.elements.email.value = customerUser ? customerUser.email || "" : "";
   document.querySelector("#request-location").value = `${location.displayName || location.lat + ", " + location.lon}`;
   document.querySelector("#request-service").value = service;
   document.querySelector("#request-vehicle-type").value = vehicleType === "all" ? "cars" : vehicleType;
+  if (pendingFleetVehicle) {
+    requestForm.elements.vehicle.value = pendingFleetVehicle.name;
+    requestForm.elements.plate.value = pendingFleetVehicle.plate;
+    requestForm.elements.vehicleType.value = pendingFleetVehicle.type;
+    requestForm.elements.vehicleId.value = pendingFleetVehicle.id;
+    requestForm.elements.odometer.value = pendingFleetVehicle.odometer || "";
+    pendingFleetVehicle = null;
+  }
   const today = new Date();
   const dateValue = [
     today.getFullYear(),
@@ -837,6 +1028,8 @@ async function submitServiceRequest(event) {
     email: formData.get("email"),
     vehicle: formData.get("vehicle"),
     plate: formData.get("plate"),
+    vehicleId: formData.get("vehicleId"),
+    odometer: formData.get("odometer"),
     vehicleType: formData.get("vehicleType"),
     preferredDate: formData.get("preferredDate"),
     preferredTime: formData.get("preferredTime"),
@@ -878,7 +1071,7 @@ async function submitServiceRequest(event) {
     document.querySelector("#request-success-timeline").replaceChildren(...timeline);
     document.querySelector("#request-success").hidden = false;
     requestForm.classList.add("is-success");
-    await loadCustomerRequests();
+    await Promise.all([loadCustomerRequests(), loadCustomerVehicles()]);
   } catch (error) {
     requestMessage.textContent = error.message || "Could not send the request.";
     if (error.status === 401) {
