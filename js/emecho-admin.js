@@ -1,6 +1,11 @@
 "use strict";
 
-const apiUrl = window.EMECHO_API_URL || "http://127.0.0.1:3000";
+const isLoopbackHost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+const apiUrl = (window.EMECHO_API_URL ||
+  (isLoopbackHost ? "http://127.0.0.1:3000" : window.location.origin)).replace(/\/+$/, "");
+if (!isLoopbackHost && !/^https:\/\//i.test(apiUrl)) {
+  throw new Error("Configure EMECHO_API_URL with an HTTPS production API endpoint.");
+}
 const signinView = document.querySelector("#signin-view");
 const dashboardView = document.querySelector("#dashboard-view");
 const signinForm = document.querySelector("#signin-form");
@@ -35,7 +40,7 @@ function setSignedOut() {
 
 async function api(path, options) {
   const requestOptions = { ...options, headers: { ...(options && options.headers) } };
-  if (["localhost", "127.0.0.1", "::1"].includes(window.location.hostname)) {
+  if (isLoopbackHost) {
     requestOptions.headers["X-Emecho-Dev-Role"] = "admin";
   }
   if (sessionToken) requestOptions.headers.Authorization = `Bearer ${sessionToken}`;

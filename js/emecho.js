@@ -63,7 +63,12 @@ let lastNearbyPlaces;
 let mapAssetsRequested = false;
 let mapStylesheetLoaded = false;
 let activeMapSearch;
-const emechoApiUrl = window.EMECHO_API_URL || "http://127.0.0.1:3000";
+const isLoopbackHost = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+const emechoApiUrl = (window.EMECHO_API_URL ||
+  (isLoopbackHost ? "http://127.0.0.1:3000" : window.location.origin)).replace(/\/+$/, "");
+if (!isLoopbackHost && !/^https:\/\//i.test(emechoApiUrl)) {
+  throw new Error("Configure EMECHO_API_URL with an HTTPS production API endpoint.");
+}
 const customerTokenKey = "emecho-customer-token";
 let customerUser = null;
 let customerVehicles = [];

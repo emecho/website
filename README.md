@@ -12,6 +12,6 @@ For manual local checks, start the API with `npm run dev`. On `localhost`, `127.
 
 ## API configuration
 
-Both website scripts default to `http://127.0.0.1:3000`. Before loading `js/emecho.js` and `js/emecho-admin.js`, deployments can set `window.EMECHO_API_URL` to the HTTPS API origin. Add the website's exact HTTPS origin to the API's `EMECHO_WEB_ORIGINS` allowlist.
+Both website scripts default to `http://127.0.0.1:3000` only on loopback. On a hosted site they default to the site's HTTPS origin, so production hosting must reverse-proxy `/api` to the backend. If the API uses a separate host, set `window.EMECHO_API_URL` to its HTTPS origin before loading the scripts. Both clients reject non-HTTPS API endpoints outside loopback. Add the website's exact HTTPS origin to the API's `EMECHO_WEB_ORIGINS` allowlist.
 
 Customer and administrator bearer tokens are held in browser session storage and cleared on sign-out. The admin console accepts an administrator email or username, identifies superusers after sign-in, and lets an administrator designate an existing admin account as superuser. Do not place administrator bootstrap secrets in website files. See the backend README for first-superuser setup and deployment limitations.
