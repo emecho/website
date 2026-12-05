@@ -50,6 +50,8 @@ main { min-width:0; padding:clamp(20px,3vw,40px); }
 .panel h2 { margin:0; font-size:15px; letter-spacing:-.2px; }
 .panel h3 { margin:20px 0 8px; font-size:13px; }
 .panel-head p { margin:5px 0 0; color:var(--muted); font-size:11px; }
+.insight-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.insight-grid h3 { margin:8px 0; color:#4e5e55; font-size:12px; }
 .table-wrap { overflow:auto; }
 table { width:100%; min-width:650px; border-collapse:collapse; text-align:left; }
 th { padding:10px 11px; color:#89958d; font-size:9px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; border-bottom:1px solid var(--line); }
@@ -64,9 +66,19 @@ td small { display:block; margin-top:3px; color:var(--muted); font-size:10px; }
 td details { margin-top:7px; color:var(--green); font-size:10px; }
 td summary { cursor:pointer; font-weight:800; }
 td pre { max-width:min(680px,65vw); max-height:260px; overflow:auto; padding:10px; border-radius:8px; color:#dce7df; background:#17251e; font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+.evidence-stack { display:grid; gap:5px; min-width:150px; }
+td dl { display:grid; grid-template-columns:minmax(65px,auto) minmax(120px,1fr); gap:5px 10px; margin:9px 0 2px; color:var(--ink); }
+td dt { color:var(--muted); font-weight:800; overflow-wrap:anywhere; }
+td dd { min-width:0; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.decision-form { min-width:180px; margin-top:8px; }
+.decision-entry { display:block; margin-bottom:7px; color:var(--muted); font-size:10px; font-weight:800; }
+.decision-entry span { display:block; margin-bottom:5px; }
+.decision-entry textarea { display:block; width:100%; min-height:72px; padding:8px; border:1px solid var(--line); border-radius:8px; resize:vertical; color:var(--ink); font:inherit; font-size:11px; }
+.decision-entry textarea:focus { outline:2px solid #22644333; border-color:var(--green); }
 .empty { color:var(--muted); text-align:center; padding:25px; font-size:12px; }
 [hidden] { display:none !important; }
 @media(max-width:1000px) { .stats { grid-template-columns:repeat(3,minmax(130px,1fr)); } }
+@media(max-width:1050px) { .insight-grid { grid-template-columns:1fr; } }
 @media(max-width:760px) {
   .dashboard { display:block; }
   .sidebar { position:static; height:auto; display:flex; gap:4px; padding:9px 12px; overflow-x:auto; border-right:0; border-bottom:1px solid var(--line); }

@@ -115,7 +115,7 @@ function renderRows(id, rows, emptyLabel) {
   if (!rows.length) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 8;
+    cell.colSpan = body.closest("table")?.querySelectorAll("thead th").length || 1;
     cell.className = "empty";
     cell.textContent = emptyLabel || "No records to display.";
     row.append(cell);
@@ -138,12 +138,164 @@ function displayDate(value) {
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
 }
 
+function normalizedLabel(value) {
+  return String(value || "").trim().toLocaleLowerCase().replace(/\s+/g, " ");
+}
+
+function listedValues(garage, fields) {
+  for (const field of fields) {
+    if (Array.isArray(garage[field]) && garage[field].length) {
+      return garage[field].filter((value) => String(value || "").trim());
+    }
+  }
+  return [];
+}
+
+function renderNetworkInsights(data, included) {
+  const completedStatuses = new Set(["completed", "delivered"]);
+  const linkedRequests = new Map();
+  data.requests.forEach((request) => {
+    if (!request.garageId) return;
+    if (!linkedRequests.has(request.garageId)) linkedRequests.set(request.garageId, []);
+    linkedRequests.get(request.garageId).push(request);
+  });
+  const requestsById = new Map(data.requests.map((request) => [request.id, request]));
+  const disputesByGarage = new Map();
+  data.disputes.forEach((dispute) => {
+    if (["resolved", "closed"].includes(normalizedLabel(dispute.status))) return;
+    const request = requestsById.get(dispute.requestId);
+    const garageId = dispute.garageId || request?.garageId;
+    if (!garageId) return;
+    disputesByGarage.set(garageId, (disputesByGarage.get(garageId) || 0) + 1);
+  });
+
+  renderRows("garage-quality-rows", data.garages.map((garage) => {
+    const requests = linkedRequests.get(garage.id) || [];
+    const completed = requests.filter((request) => completedStatuses.has(normalizedLabel(request.status))).length;
+    const openDisputes = disputesByGarage.get(garage.id) || 0;
+    let signal = !included.requests
+      ? "Request data not included"
+      : requests.length ? "Activity recorded" : "No linked request history";
+    if (openDisputes) signal = `${openDisputes} open dispute${openDisputes === 1 ? "" : "s"} to review`;
+    else if (!included.disputes) signal += " · dispute data not included";
+    const share = requests.length ? `${Math.round((completed / requests.length) * 100)}%` : "—";
+    return makeRow([
+      makeCell(garage.name || garage.id),
+      makeCell(included.requests ? requests.length : "—"),
+      makeCell(included.requests ? completed : "—"),
+      makeCell(included.requests ? share : "—"),
+      makeCell(included.disputes ? openDisputes : "—"),
+      makeCell(signal),
+    ]);
+  }), included.garages ? "No garage records available for operational signals." : "Garage data not included in this response.");
+
+  const approvedGarages = data.garages.filter((garage) => normalizedLabel(garage.status) === "approved");
+  const serviceGroups = new Map();
+  data.requests.forEach((request) => {
+    const label = String(request.service || "").trim() || "Service not specified";
+    const key = normalizedLabel(label);
+    const group = serviceGroups.get(key) || { label, count: 0 };
+    group.count += 1;
+    serviceGroups.set(key, group);
+  });
+  const serviceCapabilityDataAvailable = approvedGarages.some((garage) =>
+    listedValues(garage, ["serviceTypes", "services", "capabilities"]).length > 0);
+  renderRows("service-demand-rows", Array.from(serviceGroups.values())
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .map((group) => {
+      const matches = approvedGarages.filter((garage) =>
+        listedValues(garage, ["serviceTypes", "services", "capabilities"])
+          .some((value) => normalizedLabel(value) === normalizedLabel(group.label))).length;
+      const coverageText = !included.garages || !approvedGarages.length
+        ? "—"
+        : serviceCapabilityDataAvailable ? String(matches) : "Not listed";
+      const signal = !included.garages
+        ? "Garage data not included"
+        : !approvedGarages.length
+          ? "No approved garages"
+          : !serviceCapabilityDataAvailable
+            ? "Capability data not listed"
+        : matches ? "Listed coverage" : "No listed match";
+      return makeRow([
+        makeCell(group.label),
+        makeCell(group.count),
+        makeCell(coverageText),
+        makeCell(signal),
+      ]);
+    }), included.requests ? "No service requests available." : "Request data not included in this response.");
+
+  const vehicleGroups = new Map();
+  data.requests.forEach((request) => {
+    const explicitType = String(request.vehicleType || "").trim();
+    const label = String(explicitType || request.vehicle || "").trim() || "Vehicle not specified";
+    const key = `${normalizedLabel(label)}|${explicitType ? "typed" : "label"}`;
+    const group = vehicleGroups.get(key) || { label, type: explicitType, count: 0 };
+    group.count += 1;
+    vehicleGroups.set(key, group);
+  });
+  const vehicleCapabilityDataAvailable = approvedGarages.some((garage) => listedValues(garage, ["vehicleTypes"]).length > 0);
+  renderRows("vehicle-demand-rows", Array.from(vehicleGroups.values())
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .map((group) => {
+      const comparable = Boolean(group.type);
+      const matches = comparable ? approvedGarages.filter((garage) =>
+        listedValues(garage, ["vehicleTypes"])
+          .some((value) => normalizedLabel(value) === normalizedLabel(group.type))).length : 0;
+      const coverageText = !comparable
+        ? "Not comparable"
+        : !included.garages || !approvedGarages.length
+          ? "—"
+          : vehicleCapabilityDataAvailable ? String(matches) : "Not listed";
+      const signal = !comparable
+        ? "Request has no vehicle type"
+        : !included.garages
+          ? "Garage data not included"
+          : !approvedGarages.length
+            ? "No approved garages"
+        : !vehicleCapabilityDataAvailable
+          ? "Capability data not listed"
+          : matches ? "Listed coverage" : "No listed match";
+      return makeRow([
+        makeCell(group.label),
+        makeCell(group.count),
+        makeCell(coverageText),
+        makeCell(signal),
+      ]);
+    }), included.requests ? "No vehicle requests available." : "Request data not included in this response.");
+}
+
+function makeRecordDetails(label, record) {
+  const details = document.createElement("details");
+  const summary = document.createElement("summary");
+  summary.textContent = label;
+  details.append(summary);
+  if (!record || typeof record !== "object") {
+    const text = document.createElement("p");
+    text.textContent = record == null ? "No additional record returned." : String(record);
+    details.append(text);
+    return details;
+  }
+  const list = document.createElement("dl");
+  Object.entries(record).forEach(([key, value]) => {
+    if (/token|password|secret|credential/i.test(key) || value == null || value === "") return;
+    const term = document.createElement("dt");
+    term.textContent = key;
+    const description = document.createElement("dd");
+    description.textContent = typeof value === "object" ? JSON.stringify(value, null, 2) : String(value);
+    list.append(term, description);
+  });
+  details.append(list);
+  return details;
+}
+
 function renderStats(analytics) {
   const labels = [
     ["Registered garages", analytics.garages],
     ["Pending accreditation", analytics.pendingGarages],
     ["Active requests", analytics.activeRequests],
     ["Open disputes", analytics.openDisputes],
+    ["Active warranties", analytics.activeWarranties],
+    ["Open warranty claims", analytics.openWarrantyClaims],
     ["Active workshop jobs", analytics.activeJobs],
     ["Completed requests", analytics.completedRequests],
     ["Low-stock parts", analytics.lowStockParts],
@@ -165,6 +317,11 @@ function renderStats(analytics) {
 }
 
 function renderDashboard(data) {
+  const included = {
+    garages: Array.isArray(data.garages),
+    requests: Array.isArray(data.requests),
+    disputes: Array.isArray(data.disputes),
+  };
   data = {
     ...data,
     garages: data.garages || [],
@@ -179,12 +336,15 @@ function renderDashboard(data) {
     fleetVehicles: data.fleetVehicles || [],
     chatThreads: data.chatThreads || [],
     disputes: data.disputes || [],
+    warranties: data.warranties || [],
+    warrantyClaims: data.warrantyClaims || [],
     auditLog: data.auditLog || [],
   };
   dashboardData = data;
   const garageById = new Map(data.garages.map((garage) => [garage.id, garage]));
   const usersById = new Map(data.users.map((user) => [user.id, user]));
   renderStats(data.analytics);
+  renderNetworkInsights(data, included);
 
   renderRows("request-rows", data.requests.map((request) => makeRow([
     makeCell({ title: `${request.id} · ${request.customerName || "Customer"}`, detail: `${request.phone || "No phone"} · ${request.email || "No email"}`, more: request }),
@@ -332,20 +492,70 @@ function renderDashboard(data) {
   }), "No user accounts yet.");
 
   renderRows("dispute-rows", data.disputes.map((dispute) => {
+    const request = requestById.get(dispute.requestId);
+    const evidence = document.createElement("div");
+    evidence.className = "evidence-stack";
+    evidence.append(makeRecordDetails("Dispute record", dispute));
     const row = makeRow([
-      makeCell({ title: dispute.id, detail: displayDate(dispute.createdAt), more: dispute }),
-      makeCell(dispute.requestId),
+      makeCell({ title: dispute.id, detail: displayDate(dispute.createdAt) }),
+      makeCell({ title: dispute.requestId || "No linked request ID", detail: request ? `${request.vehicle || request.vehicleType || "Vehicle not specified"} · ${request.service || "Service not specified"} · ${request.status || "Status not specified"}` : "Request context unavailable" }),
       makeCell(dispute.customerName),
       makeCell(dispute.reason),
       makeCell(displayDate(dispute.createdAt)),
       makeCell(makeBadge(dispute.status)),
     ]);
+    row.cells[0].append(evidence);
+    if (request) row.cells[1].append(makeRecordDetails("Review request details", request));
     const actions = document.createElement("td");
-    if (dispute.status !== "resolved") actions.append(makeAction("Resolve", "resolve-dispute", dispute.id, ""));
-    else actions.textContent = "—";
+    if (!["resolved", "closed"].includes(normalizedLabel(dispute.status))) {
+      const prepare = makeAction("Record decision", "prepare-dispute", dispute.id, "");
+      const form = document.createElement("div");
+      form.className = "decision-form";
+      form.hidden = true;
+      const label = document.createElement("label");
+      label.className = "decision-entry";
+      const labelText = document.createElement("span");
+      labelText.textContent = "Decision note (required)";
+      const textarea = document.createElement("textarea");
+      textarea.className = "decision-note";
+      textarea.rows = 3;
+      textarea.required = true;
+      textarea.maxLength = 1000;
+      textarea.placeholder = "Summarize the administrative decision using the evidence reviewed.";
+      label.append(labelText, textarea);
+      form.append(label, makeAction("Resolve with decision", "resolve-dispute", dispute.id, ""));
+      actions.append(prepare, form);
+    } else {
+      actions.textContent = dispute.resolution || "Decision recorded";
+    }
     row.append(actions);
     return row;
   }), "No customer disputes.");
+
+  const warrantyById = new Map(data.warranties.map((warranty) => [warranty.id, warranty]));
+  renderRows("warranty-claim-rows", data.warrantyClaims.map((claim) => {
+    const warranty = warrantyById.get(claim.warrantyId);
+    const serviceRequest = requestById.get(claim.requestId);
+    const garage = garageById.get(claim.garageId);
+    const lastNote = claim.reviewNote || claim.timeline?.slice(-1)[0]?.note || "No review note yet.";
+    return makeRow([
+      makeCell({
+        title: claim.id,
+        detail: warranty
+          ? `${warranty.coverageType.replace(/_/g, " ")} · expires ${displayDate(warranty.expiresAt)}`
+          : claim.warrantyId,
+      }),
+      makeCell({
+        title: claim.requestId,
+        detail: serviceRequest ? `${serviceRequest.vehicle} · ${serviceRequest.service}` : claim.vehicle,
+      }),
+      makeCell(claim.customerName || "Customer"),
+      makeCell(garage?.name || claim.garageId),
+      makeCell({ title: claim.description, detail: lastNote }),
+      makeCell(displayDate(claim.createdAt)),
+      makeCell(makeBadge(claim.status)),
+    ]);
+  }), "No service warranty claims.");
 
   const auditRows = [...data.auditLog].reverse().map((entry) => makeRow([
     makeCell({ title: displayDate(entry.at), more: entry }),
@@ -463,17 +673,30 @@ dashboardView.addEventListener("click", async (event) => {
       return;
     }
     const { action, id } = button.dataset;
-    if (action === "garage-status") {
+    if (action === "prepare-dispute") {
+      const row = button.closest("tr");
+      const form = row.querySelector(".decision-form");
+      form.hidden = !form.hidden;
+      button.textContent = form.hidden ? "Record decision" : "Cancel decision";
+      if (!form.hidden) form.querySelector("textarea").focus();
+      return;
+    } else if (action === "garage-status") {
       const garage = dashboardData.garages.find((item) => item.id === id);
       const status = garage.status === "approved" ? "suspended" : "approved";
       await api(`/api/admin/garages/${encodeURIComponent(id)}/status`, { method: "PATCH", body: { status } });
       showMessage(`${garage.name} is now ${status}.`, false);
     } else if (action === "resolve-dispute") {
+      const decision = button.closest("tr").querySelector(".decision-note").value.trim();
+      if (!decision) {
+        showMessage("Add a decision note before resolving this dispute.", true);
+        button.closest("tr").querySelector(".decision-note").focus();
+        return;
+      }
       await api(`/api/admin/disputes/${encodeURIComponent(id)}`, {
         method: "PATCH",
-        body: { status: "resolved", resolution: "Reviewed by Emecho administration" },
+        body: { status: "resolved", resolution: decision },
       });
-      showMessage(`${id} has been resolved.`, false);
+      showMessage(`${id} has been resolved and the decision note recorded.`, false);
     } else if (action === "promote-superuser") {
       const user = dashboardData.users.find((item) => item.id === id);
       const username = user.username || "Emecho";
